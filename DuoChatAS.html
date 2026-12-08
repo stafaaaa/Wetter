@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DuoChat – Nur für uns zwei</title>
+
+  <!-- iOS Safari PWA Meta-Tags für Vollbildmodus ohne Adressleiste -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DuoChat" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="description" content="Privater 2-Personen-Messenger mit Foto-Upload, Status und geteilter Liste." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS Client (für echte Echtzeit-Synchronisation zwischen zwei iPhones) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Web Audio / Tone.js für dezente UI-Feedback-Töne ohne externe Sound-URLs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-blue: #007AFF;
+      --ios-blue-dark: #0062CC;
+      --ios-border: rgba(60, 60, 67, 0.12);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--ios-bg);
+      color: #1C1C1E;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sanfte Scrollbar im Chat */
+    .chat-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+    .chat-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 9999px;
+    }
+
+    /* Apple-inspiriertes Milchglas für Header & Eingabeleiste */
+    .ios-blur {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    /* Nachrichtenblasen mit subtilen Ecken */
+    .bubble-me {
+      background: linear-gradient(180deg, #0A84FF 0%, #007AFF 100%);
+      color: #FFFFFF;
+      border-radius: 20px 20px 6px 20px;
+      box-shadow: 0 1px 2px rgba(0, 122, 255, 0.18);
+    }
+
+    .bubble-partner {
+      background: #FFFFFF;
+      color: #1C1C1E;
+      border: 1px solid rgba(60, 60, 67, 0.08);
+      border-radius: 20px 20px 20px 6px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Animations-Effekte */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-enter {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulsePing {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .ping-anim {
+      animation: pulsePing 0.55s ease-in-out;
+    }
+
+    /* Safe-Area Helfer */
+    .pt-safe {
+      padding-top: max(10px, var(--safe-top));
+    }
+    .pb-safe {
+      padding-bottom: max(10px, var(--safe-bottom));
+    }
+  </style>
+</head>
+<body class="flex justify-center bg-[#E5E5EA]">
+
+  <!-- Hauptcontainer: Auf Desktop zentriert im Handy-Rahmen-Look, auf iPhone 100% Vollbild -->
+  <div id="appShell" class="relative flex flex-col w-full max-w-xl h-[100dvh] bg-[#F2F2F7] sm:shadow-2xl sm:border-x sm:border-black/10 overflow-hidden">
+
+    <!-- =========================================================
+         1. ONBOARDING / PROFILWAHL & PIN-SPERRE OVERLAY
+    ========================================================== -->
+    <div id="onboardingView" class="hidden absolute inset-0 z-50 bg-[#F2F2F7] flex flex-col justify-between p-6 pt-safe pb-safe overflow-y-auto">
+      <div class="max-w-md mx-auto w-full my-auto space-y-6">
+        <!-- App-Logo & Titel -->
+        <div class="text-center space-y-2">
+          <div class="w-20 h-20 mx-auto rounded-[22px] bg-gradient-to-br from-[#0A84FF] to-[#0055D4] shadow-lg flex items-center justify-center text-white">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight text-[#1C1C1E]">DuoChat</h1>
+          <p class="text-sm text-[#636366]">Euer geschützter Raum – nur für euch zwei.</p>
+        </div>
+
+        <!-- Schritt 1: Wer benutzt dieses iPhone? -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-black/5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-[#1C1C1E]">1. Wer bist du auf diesem Gerät?</h2>
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">Pflicht</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3" id="roleSelector">
+            <button type="button" data-role="A" onclick="selectOnboardingRole('A')"
+              class="role-card p-3.5 rounded-xl border-2 border-[#007AFF] bg-blue-50/60 text-left transition-all">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-full bg-[#007AFF] text-white font-bold text-sm flex items-center justify-center" id="previewAvatarA">M</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#007AFF]">Person 1</span>
+              </div>
+              <div class="font-semibold text-sm text-[#1C1C1E]" id="previewNameA">Ich</div>
+            </button>
+
+            <button type="button" data-role="B" onclick="selectOnboardingRole('B')"
+              class="role-card p-3.5 rounded-xl border-2 border-transparent bg-[#F2F2F7] text-left transition-all">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-8 h-8 rounded-full bg-[#FF2D55] text-white font-bold text-sm flex items-center justify-center" id="previewAvatarB">S</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#FF2D55]">Person 2</span>
+              </div>
+              <div class="font-semibold text-sm text-[#1C1C1E]" id="previewNameB">Schatz</div>
+            </button>
+          </div>
+
+          <!-- Namen anpassen -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-medium text-[#636366] mb-1">Name Person 1</label>
+              <input id="inputNameA" type="text" maxlength="18" value="Ich" oninput="updateOnboardingNames()"
+                class="w-full px-3 py-2 text-sm bg-[#F2F2F7] rounded-xl border border-transparent focus:border-[#007AFF] focus:bg-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#636366] mb-1">Name Person 2</label>
+              <input id="inputNameB" type="text" maxlength="18" value="Schatz" oninput="updateOnboardingNames()"
+                class="w-full px-3 py-2 text-sm bg-[#F2F2F7] rounded-xl border border-transparent focus:border-[#007AFF] focus:bg-white outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Schritt 2: Optionale App-PIN -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-black/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-[#1C1C1E]">2. Privatsphäre-PIN (optional)</h2>
+            <span class="text-xs text-[#8E8E93]">4-stellig</span>
+          </div>
+          <p class="text-xs text-[#636366] leading-relaxed">
+            Schützt den Chat beim Öffnen mit einem Zahlencode (leer lassen für direkten Start).
+          </p>
+          <input id="inputSetupPin" type="tel" inputmode="numeric" maxlength="4" placeholder="z. B. 2580"
+            class="w-full px-3.5 py-2.5 text-center tracking-[0.4em] font-semibold text-base bg-[#F2F2F7] rounded-xl border border-transparent focus:border-[#007AFF] focus:bg-white outline-none" />
+        </div>
+
+        <button type="button" onclick="completeOnboarding()"
+          class="w-full py-3.5 px-5 rounded-2xl bg-[#007AFF] hover:bg-[#0062CC] active:scale-[0.99] text-white font-semibold text-base shadow-md transition">
+          Chat starten
+        </button>
+
+        <p class="text-center text-xs text-[#8E8E93]">
+          Tipp: Im Chat oben rechts über das Zahnrad kannst du jederzeit Supabase für echte iPhone-zu-iPhone-Sync verbinden.
+        </p>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         2. PIN-SPERRBILDSCHIRM
+    ========================================================== -->
+    <div id="pinLockView" class="hidden absolute inset-0 z-50 ios-blur flex flex-col items-center justify-center p-6 pt-safe pb-safe">
+      <div class="w-full max-w-xs text-center space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#007AFF]/10 text-[#007AFF] flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-[#1C1C1E]">DuoChat gesperrt</h2>
+          <p id="pinErrorText" class="text-xs text-[#636366] mt-1">Bitte gib euren 4-stelligen Code ein</p>
+        </div>
+        <input id="unlockPinInput" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"
+          oninput="handlePinUnlockInput(this.value)"
+          class="w-44 mx-auto block px-4 py-3 text-center text-2xl tracking-[0.5em] font-bold bg-white rounded-2xl border border-black/10 shadow-sm focus:border-[#007AFF] outline-none" />
+      </div>
+    </div>
+
+    <!-- =========================================================
+         3. HEADER (OBERE LEISTE MIT PARTNER-STATUS & AKTIONEN)
+    ========================================================== -->
+    <header class="ios-blur border-b border-black/10 px-4 pb-2.5 pt-safe z-20 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Partner-Info & Status -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0">
+            <div id="partnerAvatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FF2D55] to-[#FF375F] text-white font-bold text-base flex items-center justify-center shadow-sm">
+              S
+            </div>
+            <span id="connectionDot" title="Verbindungsstatus" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#34C759] ring-2 ring-white"></span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 id="headerPartnerName" class="font-semibold text-[16px] text-[#1C1C1E] truncate">Schatz</h1>
+              <span id="modeBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-black/5 text-[#636366]">Lokal</span>
+            </div>
+            <button type="button" onclick="toggleStatusPicker()" class="flex items-center gap-1 text-xs text-[#636366] hover:text-[#007AFF] transition truncate">
+              <span id="currentStatusDisplay">Online · Bereit zum Schreiben</span>
+              <svg class="w-3 h-3 shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rechte Header-Buttons -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Anstupsen / Herz-Ping -->
+          <button id="pingBtn" type="button" onclick="sendCouplePing()" title="Anstupsen senden"
+            class="p-2.5 rounded-full bg-[#FF2D55]/10 text-[#FF2D55] hover:bg-[#FF2D55]/20 active:scale-90 transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </button>
+
+          <!-- Geteilte Einkaufsliste / Notiz -->
+          <button type="button" onclick="openSharedListModal()" title="Geteilte Liste"
+            class="relative p-2.5 rounded-full bg-black/5 text-[#1C1C1E] hover:bg-black/10 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span id="listBadgeCount" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#007AFF] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- PWA Install / Einstellungen -->
+          <button type="button" onclick="openSettingsModal()" title="Einstellungen & iPhone-Installation"
+            class="relative p-2.5 rounded-full bg-black/5 text-[#1C1C1E] hover:bg-black/10 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Schnell-Status-Auswahlleiste (aufklappbar) -->
+      <div id="statusPickerBar" class="hidden pt-2.5 pb-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="setMyStatus('Online · Bereit zum Schreiben')" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white border border-black/10 hover:border-[#007AFF]">🟢 Online</button>
+        <button type="button" onclick="setMyStatus('Unterwegs 🚗')" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white border border-black/10 hover:border-[#007AFF]">🚗 Unterwegs</button>
+        <button type="button" onclick="setMyStatus('Kaffee? ☕')" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white border border-black/10 hover:border-[#007AFF]">☕ Kaffee?</button>
+        <button type="button" onclick="setMyStatus('Bin einkaufen 🛒')" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white border border-black/10 hover:border-[#007AFF]">🛒 Einkaufen</button>
+        <button type="button" onclick="setMyStatus('Bei der Arbeit 💼')" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white border border-black/10 hover:border-[#007AFF]">💼 Arbeit</button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         4. iOS SAFARI INSTALLATIONS-BANNER (NUR WENN NICHT ALS PWA GEÖFFNET)
+    ========================================================== -->
+    <div id="iosInstallBanner" class="hidden bg-[#007AFF] text-white px-4 py-2.5 text-xs flex items-center justify-between gap-3 shrink-0 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-base shrink-0">📲</span>
+        <p class="leading-snug truncate">
+          <strong>Auf iPhone installieren:</strong> Unten auf <strong>Teilen</strong> &rarr; <strong>„Zum Home-Bildschirm“</strong>
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openPwaGuideModal()" class="px-2.5 py-1 rounded-lg bg-white text-[#007AFF] font-semibold">Anleitung</button>
+        <button type="button" onclick="dismissIosBanner()" class="p-1 opacity-80 hover:opacity-100" aria-label="Schließen">✕</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         5. CHAT-VERLAUF (HAUPTBEREICH)
+    ========================================================== -->
+    <main id="chatContainer" class="flex-1 chat-scroll px-3.5 py-4 space-y-2.5">
+      <!-- Nachrichten werden hier dynamisch gerendert -->
+    </main>
+
+    <!-- =========================================================
+         6. BILD-VORSCHAU VOR DEM SENDEN
+    ========================================================== -->
+    <div id="imagePreviewBar" class="hidden ios-blur border-t border-black/10 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="imagePreviewThumb" src="" alt="Vorschau" class="w-14 h-14 object-cover rounded-xl border border-black/10 shadow-sm" />
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-[#1C1C1E] truncate">Foto bereit zum Senden</p>
+          <p id="imagePreviewSize" class="text-[11px] text-[#636366]">Automatisch für iPhone optimiert</p>
+        </div>
+      </div>
+      <button type="button" onclick="clearPendingImage()" class="p-2 rounded-full bg-black/5 text-[#636366] hover:text-red-500" title="Bild entfernen">
+        ✕
+      </button>
+    </div>
+
+    <!-- =========================================================
+         7. EINGABELEISTE (UNTEN MIT SAFE-AREA FÜR IPHONE HOME-BAR)
+    ========================================================== -->
+    <footer class="ios-blur border-t border-black/10 px-3 pt-2 pb-safe z-20 shrink-0">
+      <form id="messageForm" onsubmit="handleSendMessage(event)" class="flex items-end gap-2">
+        <!-- Foto auswählen / Kamera -->
+        <label for="photoInput" class="p-2.5 rounded-full bg-black/5 text-[#007AFF] hover:bg-blue-50 active:scale-95 transition cursor-pointer shrink-0" title="Foto senden oder aufnehmen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </label>
+        <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+
+        <!-- Textfeld -->
+        <div class="flex-1 bg-white rounded-2xl border border-black/10 px-3.5 py-2 flex items-center shadow-2xs focus-within:border-[#007AFF]">
+          <textarea id="messageInput" rows="1" placeholder="Nachricht schreiben..."
+            oninput="autoResizeTextarea(this)"
+            onkeydown="handleInputKeydown(event)"
+            class="w-full max-h-28 bg-transparent text-[15px] text-[#1C1C1E] placeholder-[#8E8E93] resize-none outline-none leading-snug"></textarea>
+        </div>
+
+        <!-- Senden-Button -->
+        <button id="sendBtn" type="submit"
+          class="p-2.5 rounded-full bg-[#007AFF] hover:bg-[#0062CC] active:scale-90 text-white shadow-sm transition shrink-0" title="Senden">
+          <svg class="w-5 h-5 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+    </footer>
+
+    <!-- =========================================================
+         8. TOAST / BENACHRICHTIGUNGS-BANNER IM CHAT
+    ========================================================== -->
+    <div id="toastBanner" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200">
+      <div id="toastText" class="px-4 py-2 rounded-full bg-[#1C1C1E]/90 text-white text-xs font-medium shadow-lg backdrop-blur-md whitespace-nowrap">
+        Gespeichert
+      </div>
+    </div>
+
+    <!-- =========================================================
+         9. NACHRICHTEN-AKTIONSMENÜ (EMOJI-REAKTION, KOPIEREN, LÖSCHEN)
+    ========================================================== -->
+    <div id="msgActionSheet" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" onclick="closeMsgActions(event)">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-xl space-y-3" onclick="event.stopPropagation()">
+        <div class="flex justify-around py-1 border-b border-black/5">
+          <button type="button" onclick="reactToActiveMessage('❤️')" class="text-2xl p-2 hover:scale-125 transition">❤️</button>
+          <button type="button" onclick="reactToActiveMessage('👍')" class="text-2xl p-2 hover:scale-125 transition">👍</button>
+          <button type="button" onclick="reactToActiveMessage('😂')" class="text-2xl p-2 hover:scale-125 transition">😂</button>
+          <button type="button" onclick="reactToActiveMessage('☕')" class="text-2xl p-2 hover:scale-125 transition">☕</button>
+          <button type="button" onclick="reactToActiveMessage('🔥')" class="text-2xl p-2 hover:scale-125 transition">🔥</button>
+        </div>
+        <button type="button" onclick="copyActiveMessage()" class="w-full py-2.5 px-4 rounded-xl bg-[#F2F2F7] text-sm font-medium text-[#1C1C1E] text-left flex items-center justify-between">
+          <span>Text kopieren</span>
+          <span>📋</span>
+        </button>
+        <button type="button" onclick="deleteActiveMessage()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 text-sm font-medium text-red-600 text-left flex items-center justify-between">
+          <span>Nachricht löschen</span>
+          <span>🗑️</span>
+        </button>
+        <button type="button" onclick="closeMsgActions()" class="w-full py-2.5 rounded-xl text-sm font-semibold text-[#636366]">
+          Abbrechen
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         10. VOLLBILD-LIGHTBOX FÜR FOTOS
+    ========================================================== -->
+    <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 pt-safe pb-safe" onclick="closeLightbox()">
+      <div class="flex justify-end">
+        <button type="button" onclick="closeLightbox()" class="w-10 h-10 rounded-full bg-white/15 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+      <img id="lightboxImage" src="" alt="Vollbild" class="max-h-[80dvh] max-w-full mx-auto object-contain rounded-xl" onclick="event.stopPropagation()" />
+      <p id="lightboxCaption" class="text-center text-xs text-white/70 pb-2"></p>
+    </div>
+
+    <!-- =========================================================
+         11. GETEILTE EINKAUFSLISTE / NOTIZ MODAL
+    ========================================================== -->
+    <div id="sharedListModal" class="hidden fixed inset-0 z-40 bg-black/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeSharedListModal(event)">
+      <div class="bg-[#F2F2F7] w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+        <div class="bg-white px-5 py-4 border-b border-black/10 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#1C1C1E]">Geteilte Einkaufsliste</h2>
+            <p class="text-xs text-[#636366]">Für euch beide sichtbar</p>
+          </div>
+          <button type="button" onclick="closeSharedListModal()" class="w-8 h-8 rounded-full bg-[#F2F2F7] text-[#636366] font-bold">✕</button>
+        </div>
+
+        <form onsubmit="addSharedListItem(event)" class="p-4 bg-white border-b border-black/5 flex gap-2">
+          <input id="newListItemInput" type="text" placeholder="z. B. Milch, Kaffee, Obst..."
+            class="flex-1 px-3.5 py-2.5 text-sm bg-[#F2F2F7] rounded-xl outline-none focus:ring-2 focus:ring-[#007AFF]" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#007AFF] text-white text-sm font-semibold">Plus</button>
+        </form>
+
+        <div id="sharedListContainer" class="flex-1 overflow-y-auto p-4 space-y-2">
+          <!-- Listeneinträge -->
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         12. iPHONE PWA INSTALLATIONS-ANLEITUNG MODAL
+    ========================================================== -->
+    <div id="pwaGuideModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closePwaGuideModal(event)">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-safe max-h-[90dvh] overflow-y-auto space-y-5 shadow-2xl" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-[#1C1C1E]">Als echte iPhone-App installieren</h2>
+          <button type="button" onclick="closePwaGuideModal()" class="w-8 h-8 rounded-full bg-[#F2F2F7] text-[#636366] font-bold">✕</button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-blue-50 text-xs text-[#1C1C1E] space-y-1.5 leading-relaxed">
+          <p class="font-semibold text-[#007AFF]">Warum es beim letzten Mal vielleicht nicht geklappt hat:</p>
+          <p>Auf dem iPhone klappt die Installation nur über <strong>Safari</strong> (nicht Chrome) und über eine <strong>HTTPS-Adresse</strong> (z. B. kostenlos auf Netlify, Vercel oder GitHub Pages hochgeladen – nicht als lokale <code>file://</code>-Datei).</p>
+        </div>
+
+        <ol class="space-y-3.5 text-sm text-[#1C1C1E]">
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#007AFF] text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <span>Öffne diese Seite auf beiden iPhones in <strong>Apple Safari</strong>.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#007AFF] text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <span>Tippe unten in der Safari-Leiste auf das <strong>Teilen-Symbol</strong> (Viereck mit Pfeil nach oben).</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#007AFF] text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <span>Scrolle etwas nach unten und tippe auf <strong>„Zum Home-Bildschirm“</strong>.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#007AFF] text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+            <span>Tippe oben rechts auf <strong>„Hinzufügen“</strong>. Danach startet DuoChat ohne Safari-Adressleiste wie eine echte App!</span>
+          </li>
+        </ol>
+
+        <button type="button" onclick="closePwaGuideModal()" class="w-full py-3 rounded-2xl bg-[#007AFF] text-white font-semibold text-sm">
+          Verstanden
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         13. EINSTELLUNGEN, SUPABASE-SYNC & NTFY PUSH MODAL
+    ========================================================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeSettingsModal(event)">
+      <div class="bg-[#F2F2F7] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+        <div class="bg-white px-5 py-4 border-b border-black/10 flex items-center justify-between shrink-0">
+          <h2 class="text-base font-bold text-[#1C1C1E]">Einstellungen & Verbindung</h2>
+          <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-[#F2F2F7] text-[#636366] font-bold">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-4 pb-safe">
+          <!-- PWA Status Karte -->
+          <div class="bg-white rounded-2xl p-4 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#1C1C1E]">iPhone App-Status (PWA)</h3>
+              <span id="pwaModeIndicator" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Browser-Modus</span>
+            </div>
+            <p class="text-xs text-[#636366] leading-relaxed">
+              Manifest & App-Icon sind automatisch aktiv. Wenn du die Seite in Safari zum Home-Bildschirm hinzufügst, läuft sie im Vollbild.
+            </p>
+            <button type="button" onclick="closeSettingsModal(); openPwaGuideModal();" class="text-xs font-semibold text-[#007AFF]">
+              iPhone-Installationsanleitung öffnen &rarr;
+            </button>
+          </div>
+
+          <!-- Profil & Rollenwechsel -->
+          <div class="bg-white rounded-2xl p-4 shadow-2xs space-y-3">
+            <h3 class="text-sm font-bold text-[#1C1C1E]">Eure Profile & Test-Modus</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-[#636366] mb-1">Name Person 1</label>
+                <input id="settingsNameA" type="text" maxlength="18" class="w-full px-3 py-2 text-sm bg-[#F2F2F7] rounded-xl outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#636366] mb-1">Name Person 2</label>
+                <input id="settingsNameB" type="text" maxlength="18" class="w-full px-3 py-2 text-sm bg-[#F2F2F7] rounded-xl outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs text-[#636366]">Aktives Profil auf diesem Gerät:</span>
+              <button type="button" onclick="switchActiveRole()" class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#007AFF] text-xs font-semibold">
+                Wechseln (<span id="settingsCurrentRoleLabel">Person 1</span>)
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-black/5">
+              <span class="text-xs text-[#636366]">Sofort testen ohne zweiten Handy-Tab:</span>
+              <button type="button" onclick="simulatePartnerReply()" class="px-3 py-1.5 rounded-xl bg-[#F2F2F7] hover:bg-black/10 text-[#1C1C1E] text-xs font-semibold">
+                Test-Antwort auslösen 💬
+              </button>
+            </div>
+          </div>
+
+          <!-- Echte iPhone-zu-iPhone Sync über Supabase -->
+          <div class="bg-white rounded-2xl p-4 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#1C1C1E]">Echte Sync (Supabase Cloud)</h3>
+              <span id="supabaseStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Nicht verbunden</span>
+            </div>
+            <p class="text-xs text-[#636366] leading-relaxed">
+              Trage auf beiden iPhones dieselben Daten aus deinem kostenlosen Supabase-Projekt ein, damit Nachrichten & Fotos sofort übertragen werden.
+            </p>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-[#636366] mb-1">Supabase Project URL</label>
+                <input id="sbUrlInput" type="url" placeholder="https://xyzcompany.supabase.co"
+                  class="w-full px-3 py-2 text-xs bg-[#F2F2F7] rounded-xl outline-none focus:ring-2 focus:ring-[#007AFF]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#636366] mb-1">Supabase Anon Public Key</label>
+                <input id="sbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                  class="w-full px-3 py-2 text-xs bg-[#F2F2F7] rounded-xl outline-none focus:ring-2 focus:ring-[#007AFF]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#636366] mb-1">Geheimer Raum-Code (nur für euch zwei)</label>
+                <input id="sbRoomInput" type="text" placeholder="z. B. unser-geheimer-raum-2026"
+                  class="w-full px-3 py-2 text-xs bg-[#F2F2F7] rounded-xl outline-none focus:ring-2 focus:ring-[#007AFF]" />
+              </div>
+            </div>
+
+            <!-- 1-Klick SQL Setup für Supabase -->
+            <details class="bg-[#F2F2F7] rounded-xl p-3 text-xs">
+              <summary class="font-semibold text-[#1C1C1E] cursor-pointer">Einmaliges SQL-Setup für Supabase anzeigen</summary>
+              <p class="text-[#636366] mt-1.5 mb-2">Füge diesen Code einmal im Supabase <strong>SQL Editor</strong> ein und klicke auf „Run“:</p>
+              <pre id="supabaseSqlSnippet" class="p-2.5 rounded-lg bg-[#1C1C1E] text-green-300 text-[10px] overflow-x-auto leading-relaxed">create table if not exists public.duo_messages (
+  id text primary key,
+  room_code text not null,
+  sender text not null,
+  type text not null default 'text',
+  text text,
+  image_data text,
+  reaction text,
+  status text default 'sent',
+  created_at timestamptz default now()
+);
+alter table public.duo_messages enable row level security;
+create policy "DuoChat Zugriff" on public.duo_messages for all using (true) with check (true);
+alter publication supabase_realtime add table public.duo_messages;</pre>
+              <button type="button" onclick="copySupabaseSql()" class="mt-2 w-full py-2 rounded-lg bg-white border border-black/10 font-semibold text-[#007AFF]">
+                SQL-Code kopieren 📋
+              </button>
+            </details>
+          </div>
+
+          <!-- Optional: ntfy Push-Benachrichtigungen für iPhone -->
+          <div class="bg-white rounded-2xl p-4 shadow-2xs space-y-2.5">
+            <h3 class="text-sm font-bold text-[#1C1C1E]">iPhone Push-Ping über ntfy (optional)</h3>
+            <p class="text-xs text-[#636366] leading-relaxed">
+              Installiere die kostenlose <strong>ntfy-App</strong> auf beiden iPhones, abonniere dort einen geheimen Kanalnamen und trage ihn hier ein. Dann klingelt das iPhone bei jeder Nachricht.
+            </p>
+            <input id="ntfyTopicInput" type="text" placeholder="z. B. duochat-privat-88412"
+              class="w-full px-3 py-2 text-xs bg-[#F2F2F7] rounded-xl outline-none focus:ring-2 focus:ring-[#007AFF]" />
+          </div>
+
+          <!-- Speichern & Zurücksetzen -->
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="saveAllSettings()" class="w-full py-3 rounded-2xl bg-[#007AFF] text-white font-semibold text-sm shadow-sm">
+              Einstellungen speichern & verbinden
+            </button>
+            <button type="button" onclick="resetChatHistory()" class="w-full py-2.5 rounded-2xl bg-white text-red-600 font-medium text-xs border border-red-100">
+              Lokalen Chat-Verlauf leeren
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: PWA-ENGINE, CANVAS-ICONS, STORAGE & SUPABASE
+  ========================================================== -->
+  <script>
+    /**
+     * 1. DYNAMISCHE PWA-INITIALISIERUNG (Icons & Web App Manifest per Blob URL)
+     * Behebt das iOS-Safari-Problem, dass PWAs ohne gültiges Manifest oder Icon
+     * nicht sauber als eigenständige App zum Home-Bildschirm hinzugefügt werden.
+     */
+    function initDynamicPwaAssets() {
+      try {
+        function createAppIconDataUrl(size) {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Hintergrund-Verlauf (Apple iOS Blau)
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, '#0A84FF');
+          grad.addColorStop(1, '#0055D4');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          // Zwei stilisierte Sprechblasen / Herz-Symbol in Weiß
+          ctx.fillStyle = '#FFFFFF';
+          const cx = size * 0.5;
+          const cy = size * 0.48;
+          const r = size * 0.25;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sprechblasen-Spitze unten links
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.65, cy + r * 0.65);
+          ctx.lineTo(cx - r * 1.02, cy + r * 1.05);
+          ctx.lineTo(cx - r * 0.15, cy + r * 0.92);
+          ctx.closePath();
+          ctx.fill();
+
+          // Kleines Herz in der Mitte der Blase
+          ctx.fillStyle = '#FF2D55';
+          const hx = cx;
+          const hy = cy + size * 0.02;
+          const hs = size * 0.11;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy + hs * 0.75);
+          ctx.bezierCurveTo(hx - hs * 1.4, hy - hs * 0.2, hx - hs * 0.7, hy - hs * 1.15, hx, hy - hs * 0.45);
+          ctx.bezierCurveTo(hx + hs * 0.7, hy - hs * 1.15, hx + hs * 1.4, hy - hs * 0.2, hx, hy + hs * 0.75);
+          ctx.fill();
+
+          return canvas.toDataURL('image/png');
+        }
+
+        const icon180 = createAppIconDataUrl(180);
+        const icon192 = createAppIconDataUrl(192);
+        const icon512 = createAppIconDataUrl(512);
+
+        // Apple Touch Icon für iPhone Home-Bildschirm setzen
+        const appleTouchLink = document.createElement('link');
+        appleTouchLink.rel = 'apple-touch-icon';
+        appleTouchLink.sizes = '180x180';
+        appleTouchLink.href = icon180;
+        document.head.appendChild(appleTouchLink);
+
+        // Favicon setzen
+        const faviconLink = document.createElement('link');
+        faviconLink.rel = 'icon';
+        faviconLink.type = 'image/png';
+        faviconLink.href = icon192;
+        document.head.appendChild(faviconLink);
+
+        // Web App Manifest dynamisch erzeugen
+        const manifestObj = {
+          name: 'DuoChat – Nur für uns zwei',
+          short_name: 'DuoChat',
+          description: 'Privater 2-Personen-Messenger',
+          start_url: window.location.href,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#F2F2F7',
+          theme_color: '#FFFFFF',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = manifestUrl;
+        document.head.appendChild(manifestLink);
+      } catch (err) {
+        console.warn('PWA Manifest/Icon Initialisierung:', err);
+      }
+    }
+
+    /**
+     * 2. ANWENDUNGSZUSTAND & SPEICHERUNG
+     */
+    const STORAGE_KEY = 'duochat_state_v1';
+
+    let appState = {
+      onboarded: false,
+      myRole: 'A', // 'A' = Person 1, 'B' = Person 2
+      nameA: 'Ich',
+      nameB: 'Schatz',
+      pin: '',
+      statusA: 'Online · Bereit zum Schreiben',
+      statusB: 'Online · Bereit zum Schreiben',
+      supabaseUrl: '',
+      supabaseKey: '',
+      roomCode: 'unser-duo-raum',
+      ntfyTopic: '',
+      messages: [],
+      shoppingList: [
+        { id: 'item-1', text: 'Kaffeebohnen ☕', done: false },
+        { id: 'item-2', text: 'Frische Brötchen', done: true }
+      ]
+    };
+
+    let pendingImageDataUrl = null;
+    let activeActionMessageId = null;
+    let supabaseClient = null;
+    let supabaseChannel = null;
+    let broadcastChannel = null;
+
+    // Cross-Tab Sync für sofortiges Testen in zwei Browser-Tabs
+    try {
+      broadcastChannel = new BroadcastChannel('duochat_local_sync');
+      broadcastChannel.onmessage = (event) => {
+        if (!event.data) return;
+        if (event.data.type === 'NEW_MESSAGE') {
+          mergeIncomingMessage(event.data.payload);
+        } else if (event.data.type === 'UPDATE_MESSAGES') {
+          appState.messages = event.data.payload;
+          saveStateLocal();
+          renderMessages();
+        } else if (event.data.type === 'UPDATE_LIST') {
+          appState.shoppingList = event.data.payload;
+          saveStateLocal();
+          renderSharedList();
+        } else if (event.data.type === 'STATUS_UPDATE') {
+          if (event.data.role === 'A') appState.statusA = event.data.status;
+          if (event.data.role === 'B') appState.statusB = event.data.status;
+          saveStateLocal();
+          updateHeaderUI();
+        }
+      };
+    } catch (e) {
+      // Fallback falls BroadcastChannel nicht unterstützt wird
+    }
+
+    function loadStateLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error('Fehler beim Laden aus localStorage:', e);
+      }
+    }
+
+    function saveStateLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Speicherplatz fast voll – ältere Fotos ggf. löschen');
+      }
+    }
+
+    /**
+     * 3. DEZENTE SOUND-EFFEKTE (Tone.js ohne externe Audio-Dateien)
+     */
+    function playSubtlePop(type = 'send') {
+      try {
+        if (typeof Tone === 'undefined') return;
+        if (Tone.context.state !== 'running') {
+          Tone.start().catch(() => {});
+        }
+        const synth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.08 }
+        }).toDestination();
+        synth.volume.value = -16;
+        if (type === 'send') {
+          synth.triggerAttackRelease('G5', '32n');
+        } else if (type === 'ping') {
+          synth.triggerAttackRelease('C6', '16n');
+        } else {
+          synth.triggerAttackRelease('E5', '32n');
+        }
+      } catch (e) {
+        // Audio optional
+      }
+    }
+
+    /**
+     * 4. ONBOARDING & PIN-LOGIK
+     */
+    function selectOnboardingRole(role) {
+      appState.myRole = role;
+      document.querySelectorAll('.role-card').forEach(card => {
+        const isSelected = card.dataset.role === role;
+        card.className = isSelected
+          ? 'role-card p-3.5 rounded-xl border-2 border-[#007AFF] bg-blue-50/60 text-left transition-all'
+          : 'role-card p-3.5 rounded-xl border-2 border-transparent bg-[#F2F2F7] text-left transition-all';
+      });
+    }
+
+    function updateOnboardingNames() {
+      const nA = document.getElementById('inputNameA').value.trim() || 'Ich';
+      const nB = document.getElementById('inputNameB').value.trim() || 'Schatz';
+      document.getElementById('previewNameA').textContent = nA;
+      document.getElementById('previewNameB').textContent = nB;
+      document.getElementById('previewAvatarA').textContent = nA.charAt(0).toUpperCase();
+      document.getElementById('previewAvatarB').textContent = nB.charAt(0).toUpperCase();
+    }
+
+    function completeOnboarding() {
+      appState.nameA = document.getElementById('inputNameA').value.trim() || 'Ich';
+      appState.nameB = document.getElementById('inputNameB').value.trim() || 'Schatz';
+      const pinVal = document.getElementById('inputSetupPin').value.replace(/\D/g, '').slice(0, 4);
+      appState.pin = pinVal;
+      appState.onboarded = true;
+
+      if (appState.messages.length === 0) {
+        const partnerRole = appState.myRole === 'A' ? 'B' : 'A';
+        appState.messages.push({
+          id: 'welcome-' + Date.now(),
+          sender: partnerRole,
+          type: 'text',
+          text: 'Willkommen in unserem eigenen Messenger! ❤️ Hier schreiben nur wir zwei.',
+          createdAt: new Date().toISOString(),
+          status: 'read',
+          reaction: ''
+        });
+      }
+
+      saveStateLocal();
+      document.getElementById('onboardingView').classList.add('hidden');
+      refreshAllUI();
+      checkIosInstallBanner();
+    }
+
+    function handlePinUnlockInput(val) {
+      const cleaned = val.replace(/\D/g, '');
+      if (cleaned.length === 4) {
+        if (cleaned === appState.pin) {
+          document.getElementById('pinLockView').classList.add('hidden');
+          document.getElementById('unlockPinInput').value = '';
+        } else {
+          document.getElementById('pinErrorText').textContent = 'Falscher Code – bitte erneut versuchen';
+          document.getElementById('pinErrorText').classList.add('text-red-500');
+          document.getElementById('unlockPinInput').value = '';
+        }
+      }
+    }
+
+    /**
+     * 5. iOS SAFARI INSTALLATIONS-ERKENNUNG
+     */
+    function isRunningStandalone() {
+      return (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+    }
+
+    function isIosSafari() {
+      const ua = window.navigator.userAgent;
+      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isWebkit = /WebKit/.test(ua);
+      const isOtherBrowser = /CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
+      return isIos && isWebkit && !isOtherBrowser;
+    }
+
+    function checkIosInstallBanner() {
+      const indicator = document.getElementById('pwaModeIndicator');
+      if (isRunningStandalone()) {
+        indicator.textContent = 'Als App installiert ✓';
+        indicator.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800';
+        document.getElementById('iosInstallBanner').classList.add('hidden');
+        return;
+      }
+
+      indicator.textContent = 'Im Browser geöffnet';
+      const dismissed = sessionStorage.getItem('duochat_banner_dismissed');
+      if (!dismissed && (isIosSafari() || window.innerWidth < 640)) {
+        document.getElementById('iosInstallBanner').classList.remove('hidden');
+      }
+    }
+
+    function dismissIosBanner() {
+      sessionStorage.setItem('duochat_banner_dismissed', '1');
+      document.getElementById('iosInstallBanner').classList.add('hidden');
+    }
+
+    /**
+     * 6. HEADER, STATUS & ANSTUPSEN
+     */
+    function updateHeaderUI() {
+      const isA = appState.myRole === 'A';
+      const partnerName = isA ? appState.nameB : appState.nameA;
+      const partnerStatus = isA ? appState.statusB : appState.statusA;
+
+      document.getElementById('headerPartnerName').textContent = partnerName;
+      const avatarEl = document.getElementById('partnerAvatar');
+      avatarEl.textContent = partnerName.charAt(0).toUpperCase();
+      avatarEl.className = isA
+        ? 'w-10 h-10 rounded-full bg-gradient-to-br from-[#FF2D55] to-[#FF375F] text-white font-bold text-base flex items-center justify-center shadow-sm'
+        : 'w-10 h-10 rounded-full bg-gradient-to-br from-[#0A84FF] to-[#0055D4] text-white font-bold text-base flex items-center justify-center shadow-sm';
+
+      document.getElementById('currentStatusDisplay').textContent = partnerStatus;
+
+      const openItems = appState.shoppingList.filter(i => !i.done).length;
+      const badge = document.getElementById('listBadgeCount');
+      if (openItems > 0) {
+        badge.textContent = openItems;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleStatusPicker() {
+      document.getElementById('statusPickerBar').classList.toggle('hidden');
+    }
+
+    function setMyStatus(newStatus) {
+      if (appState.myRole === 'A') {
+        appState.statusA = newStatus;
+      } else {
+        appState.statusB = newStatus;
+      }
+      saveStateLocal();
+      document.getElementById('statusPickerBar').classList.add('hidden');
+      showToast('Dein Status: ' + newStatus);
+
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'STATUS_UPDATE', role: appState.myRole, status: newStatus });
+      }
+    }
+
+    async function sendCouplePing() {
+      const btn = document.getElementById('pingBtn');
+      btn.classList.remove('ping-anim');
+      void btn.offsetWidth;
+      btn.classList.add('ping-anim');
+      playSubtlePop('ping');
+
+      const myName = appState.myRole === 'A' ? appState.nameA : appState.nameB;
+      await createAndDispatchMessage({
+        type: 'ping',
+        text: `${myName} denkt gerade an dich ❤️`
+      });
+    }
+
+    /**
+     * 7. BILD-KOMPRIMIERUNG FÜR IPHONE-FOTOS & NACHRICHTEN SENDEN
+     */
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Skaliert große iPhone-Kamera-Fotos (12MP/48MP) auf max. 1080px Kantenlänge
+          const MAX_DIM = 1080;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width > height) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            } else {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          pendingImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const kbSize = Math.round((pendingImageDataUrl.length * 3) / 4 / 1024);
+
+          document.getElementById('imagePreviewThumb').src = pendingImageDataUrl;
+          document.getElementById('imagePreviewSize').textContent = `Optimiert (${width}×${height} px · ca. ${kbSize} KB)`;
+          document.getElementById('imagePreviewBar').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearPendingImage() {
+      pendingImageDataUrl = null;
+      document.getElementById('imagePreviewBar').classList.add('hidden');
+      document.getElementById('imagePreviewThumb').src = '';
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
+
+    function handleInputKeydown(event) {
+      if (event.key === 'Enter' && !event.shiftKey && window.innerWidth >= 640) {
+        event.preventDefault();
+        handleSendMessage(event);
+      }
+    }
+
+    async function handleSendMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+
+      if (!text && !pendingImageDataUrl) return;
+
+      const msgPayload = {
+        type: pendingImageDataUrl ? 'image' : 'text',
+        text: text,
+        imageData: pendingImageDataUrl || null
+      };
+
+      input.value = '';
+      input.style.height = 'auto';
+      clearPendingImage();
+      playSubtlePop('send');
+
+      await createAndDispatchMessage(msgPayload);
+    }
+
+    async function createAndDispatchMessage({ type, text, imageData = null }) {
+      const msg = {
+        id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        sender: appState.myRole,
+        type: type,
+        text: text || '',
+        imageData: imageData,
+        createdAt: new Date().toISOString(),
+        status: 'sent',
+        reaction: ''
+      };
+
+      appState.messages.push(msg);
+      saveStateLocal();
+      renderMessages(true);
+
+      // Lokaler Cross-Tab Broadcast
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'NEW_MESSAGE', payload: msg });
+      }
+
+      // Falls Supabase verbunden ist -> in Cloud speichern
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient.from('duo_messages').insert({
+            id: msg.id,
+            room_code: appState.roomCode || 'unser-duo-raum',
+            sender: msg.sender,
+            type: msg.type,
+            text: msg.text,
+            image_data: msg.imageData,
+            reaction: msg.reaction,
+            status: 'delivered',
+            created_at: msg.createdAt
+          });
+          if (!error) {
+            msg.status = 'delivered';
+            saveStateLocal();
+            renderMessages(false);
+          }
+        } catch (err) {
+          console.error('Supabase Insert Fehler:', err);
+        }
+      } else {
+        // Im lokalen Modus nach kurzer Verzögerung als zugestellt markieren
+        setTimeout(() => {
+          msg.status = 'delivered';
+          saveStateLocal();
+          renderMessages(false);
+        }, 450);
+      }
+
+      // Optional: ntfy.sh Push-Benachrichtigung an iPhone auslösen
+      if (appState.ntfyTopic) {
+        triggerNtfyPush(msg);
+      }
+    }
+
+    async function triggerNtfyPush(msg) {
+      try {
+        const myName = appState.myRole === 'A' ? appState.nameA : appState.nameB;
+        const bodyText = msg.type === 'image'
+          ? '📷 Hat dir ein Foto geschickt'
+          : (msg.text || 'Neue Nachricht im DuoChat');
+
+        await fetch(`https://ntfy.sh/${encodeURIComponent(appState.ntfyTopic.trim())}`, {
+          method: 'POST',
+          headers: {
+            'Title': `DuoChat · ${myName}`,
+            'Priority': msg.type === 'ping' ? 'high' : 'default',
+            'Tags': msg.type === 'ping' ? 'heart' : 'speech_balloon'
+          },
+          body: bodyText
+        });
+      } catch (e) {
+        // Stiller Fallback bei Offline-Zustand
+      }
+    }
+
+    function mergeIncomingMessage(incoming) {
+      const existingIdx = appState.messages.findIndex(m => m.id === incoming.id);
+      if (existingIdx >= 0) {
+        appState.messages[existingIdx] = { ...appState.messages[existingIdx], ...incoming };
+      } else {
+        appState.messages.push(incoming);
+        if (incoming.sender !== appState.myRole) {
+          playSubtlePop('receive');
+        }
+      }
+      saveStateLocal();
+      renderMessages(true);
+    }
+
+    /**
+     * 8. CHAT-VERLAUF RENDERN & INTERAKTIONEN
+     */
+    function formatTime(isoString) {
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    function formatDayLabel(isoString) {
+      const d = new Date(isoString);
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate() - 1);
+
+      if (d.toDateString() === today.toDateString()) return 'Heute';
+      if (d.toDateString() === yesterday.toDateString()) return 'Gestern';
+      return d.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function renderMessages(scrollToBottom = false) {
+      const container = document.getElementById('chatContainer');
+      container.innerHTML = '';
+
+      let lastDayLabel = '';
+
+      appState.messages.forEach((msg) => {
+        const dayLabel = formatDayLabel(msg.createdAt);
+        if (dayLabel !== lastDayLabel) {
+          lastDayLabel = dayLabel;
+          const divider = document.createElement('div');
+          divider.className = 'flex justify-center my-3';
+          divider.innerHTML = `<span class="px-3 py-1 rounded-full bg-black/5 text-[11px] font-medium text-[#636366]">${dayLabel}</span>`;
+          container.appendChild(divider);
+        }
+
+        // Spezielle Darstellung für Herz-Ping / Anstupsen
+        if (msg.type === 'ping') {
+          const pingRow = document.createElement('div');
+          pingRow.className = 'flex justify-center my-2 msg-enter';
+          pingRow.innerHTML = `
+            <div class="px-4 py-2 rounded-full bg-[#FF2D55]/10 border border-[#FF2D55]/20 text-[#FF2D55] text-xs font-semibold flex items-center gap-2 shadow-2xs">
+              <span>❤️</span>
+              <span>${escapeHtml(msg.text)}</span>
+              <span class="text-[10px] opacity-70">${formatTime(msg.createdAt)}</span>
+            </div>
+          `;
+          container.appendChild(pingRow);
+          return;
+        }
+
+        const isMe = msg.sender === appState.myRole;
+        const row = document.createElement('div');
+        row.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-enter`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `relative max-w-[82%] sm:max-w-[75%] px-3.5 py-2.5 cursor-pointer select-none transition active:scale-[0.99] ${isMe ? 'bubble-me' : 'bubble-partner'}`;
+        bubble.onclick = () => openMsgActions(msg.id);
+
+        let innerHtml = '';
+
+        if (msg.imageData) {
+          innerHtml += `
+            <div class="mb-1.5 overflow-hidden rounded-xl bg-black/5">
+              <img src="${msg.imageData}" alt="Geteiltes Foto"
+                onclick="event.stopPropagation(); openLightbox('${msg.id}')"
+                class="max-h-64 w-full object-cover rounded-xl cursor-zoom-in" />
+            </div>
+          `;
+        }
+
+        if (msg.text) {
+          innerHtml += `<p class="text-[15px] leading-snug whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>`;
+        }
+
+        const checkIcon = isMe
+          ? `<span class="ml-1 ${msg.status === 'read' ? 'text-sky-200' : 'opacity-75'}">${msg.status === 'sent' ? '✓' : '✓✓'}</span>`
+          : '';
+
+        innerHtml += `
+          <div class="flex items-center justify-end gap-1 mt-1 text-[10px] ${isMe ? 'text-white/80' : 'text-[#8E8E93]'}">
+            <span>${formatTime(msg.createdAt)}</span>
+            ${checkIcon}
+          </div>
+        `;
+
+        if (msg.reaction) {
+          innerHtml += `
+            <span class="absolute -bottom-2.5 ${isMe ? 'left-2' : 'right-2'} px-1.5 py-0.5 rounded-full bg-white border border-black/10 shadow-xs text-xs leading-none">
+              ${msg.reaction}
+            </span>
+          `;
+          row.classList.add('mb-2');
+        }
+
+        bubble.innerHTML = innerHtml;
+        row.appendChild(bubble);
+        container.appendChild(row);
+      });
+
+      if (scrollToBottom) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * 9. NACHRICHTEN-AKTIONEN & LIGHTBOX
+     */
+    function openMsgActions(msgId) {
+      activeActionMessageId = msgId;
+      document.getElementById('msgActionSheet').classList.remove('hidden');
+    }
+
+    function closeMsgActions() {
+      activeActionMessageId = null;
+      document.getElementById('msgActionSheet').classList.add('hidden');
+    }
+
+    async function reactToActiveMessage(emoji) {
+      if (!activeActionMessageId) return;
+      const msg = appState.messages.find(m => m.id === activeActionMessageId);
+      if (msg) {
+        msg.reaction = msg.reaction === emoji ? '' : emoji;
+        saveStateLocal();
+        renderMessages(false);
+        if (broadcastChannel) {
+          broadcastChannel.postMessage({ type: 'UPDATE_MESSAGES', payload: appState.messages });
+        }
+        if (supabaseClient) {
+          await supabaseClient.from('duo_messages').update({ reaction: msg.reaction }).eq('id', msg.id);
+        }
+      }
+      closeMsgActions();
+    }
+
+    function copyActiveMessage() {
+      if (!activeActionMessageId) return;
+      const msg = appState.messages.find(m => m.id === activeActionMessageId);
+      if (msg && msg.text) {
+        const temp = document.createElement('textarea');
+        temp.value = msg.text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Nachricht kopiert');
+      }
+      closeMsgActions();
+    }
+
+    async function deleteActiveMessage() {
+      if (!activeActionMessageId) return;
+      const targetId = activeActionMessageId;
+      appState.messages = appState.messages.filter(m => m.id !== targetId);
+      saveStateLocal();
+      renderMessages(false);
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'UPDATE_MESSAGES', payload: appState.messages });
+      }
+      if (supabaseClient) {
+        await supabaseClient.from('duo_messages').delete().eq('id', targetId);
+      }
+      closeMsgActions();
+      showToast('Nachricht gelöscht');
+    }
+
+    function openLightbox(msgId) {
+      const msg = appState.messages.find(m => m.id === msgId);
+      if (!msg || !msg.imageData) return;
+      document.getElementById('lightboxImage').src = msg.imageData;
+      document.getElementById('lightboxCaption').textContent = msg.text || formatTime(msg.createdAt);
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    /**
+     * 10. GETEILTE EINKAUFSLISTE
+     */
+    function openSharedListModal() {
+      renderSharedList();
+      document.getElementById('sharedListModal').classList.remove('hidden');
+    }
+
+    function closeSharedListModal() {
+      document.getElementById('sharedListModal').classList.add('hidden');
+    }
+
+    function renderSharedList() {
+      const container = document.getElementById('sharedListContainer');
+      container.innerHTML = '';
+
+      if (appState.shoppingList.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-[#8E8E93] py-8">Noch keine Einträge auf eurer Liste.</p>`;
+        updateHeaderUI();
+        return;
+      }
+
+      appState.shoppingList.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 bg-white px-3.5 py-3 rounded-2xl shadow-2xs';
+        row.innerHTML = `
+          <button type="button" onclick="toggleSharedListItem('${item.id}')" class="flex items-center gap-3 flex-1 text-left">
+            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${item.done ? 'bg-[#34C759] border-[#34C759] text-white' : 'border-gray-300'}">
+              ${item.done ? '✓' : ''}
+            </span>
+            <span class="text-sm ${item.done ? 'line-through text-[#8E8E93]' : 'text-[#1C1C1E] font-medium'}">${escapeHtml(item.text)}</span>
+          </button>
+          <button type="button" onclick="removeSharedListItem('${item.id}')" class="text-xs text-[#8E8E93] hover:text-red-500 px-1.5">✕</button>
+        `;
+        container.appendChild(row);
+      });
+      updateHeaderUI();
+    }
+
+    function addSharedListItem(event) {
+      event.preventDefault();
+      const input = document.getElementById('newListItemInput');
+      const val = input.value.trim();
+      if (!val) return;
+      appState.shoppingList.unshift({ id: 'item-' + Date.now(), text: val, done: false });
+      input.value = '';
+      saveStateLocal();
+      renderSharedList();
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'UPDATE_LIST', payload: appState.shoppingList });
+      }
+    }
+
+    function toggleSharedListItem(id) {
+      const item = appState.shoppingList.find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveStateLocal();
+        renderSharedList();
+        if (broadcastChannel) {
+          broadcastChannel.postMessage({ type: 'UPDATE_LIST', payload: appState.shoppingList });
+        }
+      }
+    }
+
+    function removeSharedListItem(id) {
+      appState.shoppingList = appState.shoppingList.filter(i => i.id !== id);
+      saveStateLocal();
+      renderSharedList();
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: 'UPDATE_LIST', payload: appState.shoppingList });
+      }
+    }
+
+    /**
+     * 11. SUPABASE ECHTZEIT-VERBINDUNG & EINSTELLUNGEN
+     */
+    async function initSupabaseConnection() {
+      const statusBadge = document.getElementById('supabaseStatusBadge');
+      const modeBadge = document.getElementById('modeBadge');
+      const dot = document.getElementById('connectionDot');
+
+      if (!appState.supabaseUrl || !appState.supabaseKey || typeof window.supabase === 'undefined') {
+        supabaseClient = null;
+        statusBadge.textContent = 'Lokal aktiv';
+        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600';
+        modeBadge.textContent = 'Lokal';
+        dot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#34C759] ring-2 ring-white';
+        return;
+      }
+
+      try {
+        if (supabaseChannel) {
+          await supabaseChannel.unsubscribe();
+        }
+        supabaseClient = window.supabase.createClient(appState.supabaseUrl, appState.supabaseKey);
+        const room = appState.roomCode || 'unser-duo-raum';
+
+        // Bestehende Nachrichten aus Supabase laden
+        const { data, error } = await supabaseClient
+          .from('duo_messages')
+          .select('*')
+          .eq('room_code', room)
+          .order('created_at', { ascending: true })
+          .limit(100);
+
+        if (error) throw error;
+
+        if (Array.isArray(data) && data.length > 0) {
+          appState.messages = data.map(row => ({
+            id: row.id,
+            sender: row.sender,
+            type: row.type || 'text',
+            text: row.text || '',
+            imageData: row.image_data || null,
+            reaction: row.reaction || '',
+            status: row.status || 'delivered',
+            createdAt: row.created_at
+          }));
+          saveStateLocal();
+          renderMessages(true);
+        }
+
+        // Realtime-Listener für sofortige Nachrichten vom zweiten iPhone
+        supabaseChannel = supabaseClient
+          .channel('room-' + room)
+          .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'duo_messages',
+            filter: `room_code=eq.${room}`
+          }, (payload) => {
+            if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              const row = payload.new;
+              mergeIncomingMessage({
+                id: row.id,
+                sender: row.sender,
+                type: row.type || 'text',
+                text: row.text || '',
+                imageData: row.image_data || null,
+                reaction: row.reaction || '',
+                status: row.status || 'delivered',
+                createdAt: row.created_at
+              });
+            } else if (payload.eventType === 'DELETE' && payload.old) {
+              appState.messages = appState.messages.filter(m => m.id !== payload.old.id);
+              saveStateLocal();
+              renderMessages(false);
+            }
+          })
+          .subscribe();
+
+        statusBadge.textContent = 'Verbunden ✓';
+        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800';
+        modeBadge.textContent = 'Cloud Live';
+        dot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#007AFF] ring-2 ring-white';
+      } catch (err) {
+        console.error('Supabase Verbindungsfehler:', err);
+        statusBadge.textContent = 'Fehler (URL/Key prüfen)';
+        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700';
+        modeBadge.textContent = 'Offline';
+        dot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-white';
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingsNameA').value = appState.nameA;
+      document.getElementById('settingsNameB').value = appState.nameB;
+      document.getElementById('settingsCurrentRoleLabel').textContent =
+        appState.myRole === 'A' ? appState.nameA : appState.nameB;
+      document.getElementById('sbUrlInput').value = appState.supabaseUrl;
+      document.getElementById('sbKeyInput').value = appState.supabaseKey;
+      document.getElementById('sbRoomInput').value = appState.roomCode;
+      document.getElementById('ntfyTopicInput').value = appState.ntfyTopic;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function switchActiveRole() {
+      appState.myRole = appState.myRole === 'A' ? 'B' : 'A';
+      saveStateLocal();
+      refreshAllUI();
+      document.getElementById('settingsCurrentRoleLabel').textContent =
+        appState.myRole === 'A' ? appState.nameA : appState.nameB;
+      showToast('Du schreibst jetzt als ' + (appState.myRole === 'A' ? appState.nameA : appState.nameB));
+    }
+
+    function simulatePartnerReply() {
+      const partnerRole = appState.myRole === 'A' ? 'B' : 'A';
+      const replies = [
+        'Bin gerade auf dem Heimweg! Soll ich noch etwas mitbringen? 🚗',
+        'Perfekt, freue mich schon auf heute Abend ❤️',
+        'Kaffee klingt super ☕ Bin in 10 Minuten da!',
+        'Hab ich gesehen 👍'
+      ];
+      const randomText = replies[Math.floor(Math.random() * replies.length)];
+      mergeIncomingMessage({
+        id: 'sim-' + Date.now(),
+        sender: partnerRole,
+        type: 'text',
+        text: randomText,
+        createdAt: new Date().toISOString(),
+        status: 'read',
+        reaction: ''
+      });
+      closeSettingsModal();
+    }
+
+    async function saveAllSettings() {
+      appState.nameA = document.getElementById('settingsNameA').value.trim() || 'Ich';
+      appState.nameB = document.getElementById('settingsNameB').value.trim() || 'Schatz';
+      appState.supabaseUrl = document.getElementById('sbUrlInput').value.trim();
+      appState.supabaseKey = document.getElementById('sbKeyInput').value.trim();
+      appState.roomCode = document.getElementById('sbRoomInput').value.trim() || 'unser-duo-raum';
+      appState.ntfyTopic = document.getElementById('ntfyTopicInput').value.trim();
+
+      saveStateLocal();
+      refreshAllUI();
+      await initSupabaseConnection();
+      closeSettingsModal();
+      showToast('Einstellungen gespeichert');
+    }
+
+    function copySupabaseSql() {
+      const sqlText = document.getElementById('supabaseSqlSnippet').textContent;
+      const temp = document.createElement('textarea');
+      temp.value = sqlText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('SQL-Code in Zwischenablage kopiert');
+    }
+
+    function resetChatHistory() {
+      appState.messages = [];
+      saveStateLocal();
+      renderMessages(false);
+      closeSettingsModal();
+      showToast('Lokaler Verlauf geleert');
+    }
+
+    function openPwaGuideModal() {
+      document.getElementById('pwaGuideModal').classList.remove('hidden');
+    }
+
+    function closePwaGuideModal() {
+      document.getElementById('pwaGuideModal').classList.add('hidden');
+    }
+
+    function showToast(text) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = text;
+      banner.classList.remove('opacity-0');
+      banner.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100');
+        banner.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function refreshAllUI() {
+      updateHeaderUI();
+      renderMessages(true);
+    }
+
+    /**
+     * 12. APP-START BEIM LADEN DER SEITE
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      initDynamicPwaAssets();
+      loadStateLocal();
+
+      if (!appState.onboarded) {
+        document.getElementById('onboardingView').classList.remove('hidden');
+      } else {
+        if (appState.pin && appState.pin.length === 4) {
+          document.getElementById('pinLockView').classList.remove('hidden');
+        }
+        refreshAllUI();
+        checkIosInstallBanner();
+        await initSupabaseConnection();
+      }
+    });
+  </script>
+</body>
+</html>
