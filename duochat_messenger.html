@@ -11,9 +11,122 @@
   <meta name="apple-mobile-web-app-title" content="DuoChat" />
   <meta name="theme-color" content="#fdf4f5" id="theme-color-meta" />
 
-  <!-- Echte PNG-Icons für den iPhone Home-Bildschirm & Browser-Tab -->
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-  <link rel="icon" type="image/png" href="icon.png" />
+  <!-- Dynamisch generierte PNG-Icons & Manifest (100% eigenständig, keine extra icon.png nötig) -->
+  <link rel="apple-touch-icon" sizes="180x180" id="apple-touch-icon" href="" />
+  <link rel="icon" type="image/png" id="favicon" href="" />
+  <link rel="manifest" id="pwa-manifest" href="" />
+
+  <script>
+    /* ==========================================================================
+       SOFORTIGE ICON- & MANIFEST-GENERIERUNG (512x512 PNG via HTML5 Canvas)
+       Läuft synchron im <head>, damit iOS Safari das echte PNG sofort erkennt.
+       ========================================================================== */
+    (function generateDuoChatIcon() {
+      try {
+        var size = 512;
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+
+        // 1. Edler Roségold-/Pink-Verlauf als Hintergrund (vollflächig für iOS-Maske)
+        var bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, '#ff85b3');
+        bgGrad.addColorStop(0.5, '#f43f5e');
+        bgGrad.addColorStop(1, '#be185d');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // 2. Sanfter Glossy-Lichtschein oben links für 3D-App-Optik
+        var gloss = ctx.createRadialGradient(150, 110, 20, 220, 180, 360);
+        gloss.addColorStop(0, 'rgba(255, 255, 255, 0.38)');
+        gloss.addColorStop(0.55, 'rgba(255, 255, 255, 0.08)');
+        gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = gloss;
+        ctx.fillRect(0, 0, size, size);
+
+        // 3. Weiße Sprechblase mit weichem Schatten
+        ctx.save();
+        ctx.shadowColor = 'rgba(136, 19, 55, 0.28)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = '#ffffff';
+
+        ctx.beginPath();
+        // Abgerundete Sprechblase mittig
+        var bx = 96, by = 104, bw = 320, bh = 264, r = 92;
+        ctx.moveTo(bx + r, by);
+        ctx.lineTo(bx + bw - r, by);
+        ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+        ctx.lineTo(bx + bw, by + bh - r);
+        ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+        // Unten bis zur Spitze der Sprechblase
+        ctx.lineTo(bx + 128, by + bh);
+        ctx.quadraticCurveTo(bx + 88, by + bh + 40, bx + 54, by + bh + 34);
+        ctx.quadraticCurveTo(bx + 76, by + bh + 4, bx + 76, by + bh - 26);
+        ctx.quadraticCurveTo(bx, by + bh - 46, bx, by + bh - r);
+        ctx.lineTo(bx, by + r);
+        ctx.quadraticCurveTo(bx, by, bx + r, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 4. Kräftiges Rosé-Rot-Herz exakt in der Mitte der Sprechblase
+        ctx.save();
+        var heartGrad = ctx.createLinearGradient(256, 165, 256, 315);
+        heartGrad.addColorStop(0, '#fb7185');
+        heartGrad.addColorStop(0.45, '#f43f5e');
+        heartGrad.addColorStop(1, '#e11d48');
+        ctx.fillStyle = heartGrad;
+
+        ctx.beginPath();
+        var cx = 256, cy = 224;
+        ctx.moveTo(cx, cy + 84);
+        ctx.bezierCurveTo(cx - 110, cy + 16, cx - 102, cy - 66, cx - 44, cy - 66);
+        ctx.bezierCurveTo(cx - 14, cy - 66, cx, cy - 42, cx, cy - 28);
+        ctx.bezierCurveTo(cx, cy - 42, cx + 14, cy - 66, cx + 44, cy - 66);
+        ctx.bezierCurveTo(cx + 102, cy - 66, cx + 110, cy + 16, cx, cy + 84);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dezenter Glanzpunkt auf dem Herz
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(cx - 38, cy - 30, 16, 9, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Als echtes PNG exportieren und sofort in <link>-Tags setzen
+        var pngDataUrl = canvas.toDataURL('image/png');
+        var appleIcon = document.getElementById('apple-touch-icon');
+        var favIcon = document.getElementById('favicon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+        if (favIcon) favIcon.href = pngDataUrl;
+
+        // 6. Dynamisches PWA-Manifest per Blob-URL erzeugen
+        var manifestObj = {
+          name: 'DuoChat',
+          short_name: 'DuoChat',
+          display: 'standalone',
+          background_color: '#fdf5f6',
+          theme_color: '#fdf4f5',
+          icons: [
+            {
+              src: pngDataUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        var manifestUrl = URL.createObjectURL(manifestBlob);
+        var manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     /* ==========================================================================
