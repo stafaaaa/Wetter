@@ -5,75 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DuoChat</title>
 
-  <!-- iOS Safari PWA Meta-Tags -->
+  <!-- iOS PWA Meta-Tags für Vollbildmodus auf dem iPhone -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DuoChat" />
-  <meta name="theme-color" content="#fff5f7" />
+  <meta name="theme-color" content="#fff4f7" />
 
   <style>
-    /* ==================== DESIGN TOKENS (ROSÉ HELL & NACHT-ROSÉ) ==================== */
-    :root {
-      --bg-app: #fff5f7;
-      --bg-header: rgba(255, 245, 247, 0.88);
-      --bg-card: #ffffff;
-      --bg-input: #fce7f3;
-      --bg-bubble-other: #ffffff;
-      --bg-bubble-me: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
-      --text-primary: #2d1420;
-      --text-secondary: #8c5a6c;
+    /* ==================== DESIGN TOKENS (6 MODERNE THEMES) ==================== */
+    :root,
+    body[data-theme="rose-light"],
+    body[data-theme="light"] {
+      --bg-app: #fff4f7;
+      --bg-header: rgba(255, 245, 248, 0.76);
+      --bg-card: rgba(255, 255, 255, 0.86);
+      --bg-card-solid: #ffffff;
+      --bg-input: rgba(252, 231, 243, 0.80);
+      --bg-bubble-other: rgba(255, 255, 255, 0.80);
+      --bg-bubble-me: linear-gradient(145deg, #ff85a1 0%, #f43f5e 52%, #d81b48 100%);
+      --text-primary: #2b121e;
+      --text-secondary: #835265;
       --text-me: #ffffff;
       --accent-solid: #e11d48;
-      --accent-soft: #ffe4e6;
-      --border-soft: rgba(225, 29, 72, 0.14);
-      --shadow-sm: 0 4px 14px rgba(225, 29, 72, 0.10);
-      --shadow-md: 0 12px 30px rgba(225, 29, 72, 0.16);
+      --accent-soft: rgba(244, 63, 94, 0.14);
+      --border-soft: rgba(225, 29, 72, 0.16);
+      --bubble-shadow-me: 0 10px 24px -6px rgba(225, 29, 72, 0.42), 0 3px 8px rgba(225, 29, 72, 0.18), inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 0 -2px 5px rgba(136, 19, 55, 0.28);
+      --bubble-shadow-other: 0 10px 24px -8px rgba(60, 18, 36, 0.16), 0 2px 6px rgba(60, 18, 36, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -2px 4px rgba(225, 29, 72, 0.06);
+      --shadow-sm: 0 6px 16px rgba(225, 29, 72, 0.12);
+      --shadow-md: 0 16px 38px rgba(45, 16, 30, 0.18);
+      --wp-color-1: #ffd6e0;
+      --wp-color-2: #ffe8ef;
+      --wp-color-3: #fbcfe8;
+      --wp-pattern-stroke: rgba(225, 29, 72, 0.22);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
+    body[data-theme="rose-dark"],
     body[data-theme="dark"] {
-      --bg-app: #190d14;
-      --bg-header: rgba(25, 13, 20, 0.90);
-      --bg-card: #291520;
-      --bg-input: #381d2c;
-      --bg-bubble-other: #2f1825;
-      --bg-bubble-me: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      --bg-app: #160a11;
+      --bg-header: rgba(26, 12, 20, 0.76);
+      --bg-card: rgba(42, 20, 32, 0.86);
+      --bg-card-solid: #2a1420;
+      --bg-input: rgba(62, 29, 46, 0.78);
+      --bg-bubble-other: rgba(48, 23, 37, 0.78);
+      --bg-bubble-me: linear-gradient(145deg, #fb7185 0%, #e11d48 55%, #9f1239 100%);
       --text-primary: #fdf2f8;
       --text-secondary: #d49bb2;
       --text-me: #ffffff;
       --accent-solid: #fb7185;
-      --accent-soft: rgba(244, 63, 94, 0.20);
-      --border-soft: rgba(251, 113, 133, 0.22);
-      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.50);
+      --accent-soft: rgba(244, 63, 94, 0.22);
+      --border-soft: rgba(251, 113, 133, 0.24);
+      --bubble-shadow-me: 0 12px 26px -6px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(225, 29, 72, 0.30), inset 0 1.5px 1px rgba(255, 255, 255, 0.36), inset 0 -2px 5px rgba(0, 0, 0, 0.32);
+      --bubble-shadow-other: 0 12px 24px -8px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 -2px 4px rgba(0, 0, 0, 0.32);
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.62);
+      --wp-color-1: #3b1227;
+      --wp-color-2: #1f0c18;
+      --wp-color-3: #5c1a38;
+      --wp-pattern-stroke: rgba(251, 113, 133, 0.26);
+    }
+
+    body[data-theme="midnight"] {
+      --bg-app: #0b1120;
+      --bg-header: rgba(15, 23, 42, 0.76);
+      --bg-card: rgba(30, 41, 59, 0.86);
+      --bg-card-solid: #1e293b;
+      --bg-input: rgba(51, 65, 85, 0.72);
+      --bg-bubble-other: rgba(30, 41, 59, 0.78);
+      --bg-bubble-me: linear-gradient(145deg, #38bdf8 0%, #2563eb 55%, #1d4ed8 100%);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-me: #ffffff;
+      --accent-solid: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --bubble-shadow-me: 0 12px 26px -6px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(37, 99, 235, 0.36), inset 0 1.5px 1px rgba(255, 255, 255, 0.38), inset 0 -2px 5px rgba(15, 23, 42, 0.38);
+      --bubble-shadow-other: 0 12px 24px -8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.65);
+      --wp-color-1: #1e3a8a;
+      --wp-color-2: #0f172a;
+      --wp-color-3: #0e7490;
+      --wp-pattern-stroke: rgba(56, 189, 248, 0.24);
+    }
+
+    body[data-theme="sage"] {
+      --bg-app: #f3f7f4;
+      --bg-header: rgba(243, 247, 244, 0.78);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-solid: #ffffff;
+      --bg-input: rgba(226, 238, 230, 0.82);
+      --bg-bubble-other: rgba(255, 255, 255, 0.82);
+      --bg-bubble-me: linear-gradient(145deg, #34d399 0%, #10b981 55%, #047857 100%);
+      --text-primary: #14281f;
+      --text-secondary: #527362;
+      --text-me: #ffffff;
+      --accent-solid: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --border-soft: rgba(5, 150, 105, 0.16);
+      --bubble-shadow-me: 0 10px 24px -6px rgba(5, 150, 105, 0.36), 0 3px 8px rgba(5, 150, 105, 0.16), inset 0 1.5px 1px rgba(255, 255, 255, 0.42), inset 0 -2px 5px rgba(6, 78, 59, 0.28);
+      --bubble-shadow-other: 0 10px 24px -8px rgba(20, 40, 31, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -2px 4px rgba(5, 150, 105, 0.06);
+      --shadow-sm: 0 6px 16px rgba(5, 150, 105, 0.11);
+      --shadow-md: 0 16px 38px rgba(20, 40, 31, 0.16);
+      --wp-color-1: #d1fae5;
+      --wp-color-2: #ecfdf5;
+      --wp-color-3: #a7f3d0;
+      --wp-pattern-stroke: rgba(5, 150, 105, 0.22);
+    }
+
+    body[data-theme="champagne"] {
+      --bg-app: #faf6f0;
+      --bg-header: rgba(250, 246, 240, 0.78);
+      --bg-card: rgba(255, 253, 249, 0.88);
+      --bg-card-solid: #fffdf9;
+      --bg-input: rgba(243, 232, 214, 0.78);
+      --bg-bubble-other: rgba(255, 253, 249, 0.84);
+      --bg-bubble-me: linear-gradient(145deg, #e7b57c 0%, #c88a4b 55%, #9a622a 100%);
+      --text-primary: #2c2015;
+      --text-secondary: #7f6750;
+      --text-me: #ffffff;
+      --accent-solid: #b7793a;
+      --accent-soft: rgba(183, 121, 58, 0.15);
+      --border-soft: rgba(183, 121, 58, 0.18);
+      --bubble-shadow-me: 0 10px 24px -6px rgba(154, 98, 42, 0.36), 0 3px 8px rgba(154, 98, 42, 0.16), inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 0 -2px 5px rgba(92, 54, 18, 0.28);
+      --bubble-shadow-other: 0 10px 24px -8px rgba(44, 32, 21, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 0.94), inset 0 -2px 4px rgba(183, 121, 58, 0.07);
+      --shadow-sm: 0 6px 16px rgba(154, 98, 42, 0.12);
+      --shadow-md: 0 16px 38px rgba(44, 32, 21, 0.16);
+      --wp-color-1: #f5e1c8;
+      --wp-color-2: #fbf4ea;
+      --wp-color-3: #e8cfa8;
+      --wp-pattern-stroke: rgba(183, 121, 58, 0.24);
+    }
+
+    body[data-theme="aurora"] {
+      --bg-app: #120d1d;
+      --bg-header: rgba(21, 15, 36, 0.76);
+      --bg-card: rgba(34, 24, 58, 0.86);
+      --bg-card-solid: #22183a;
+      --bg-input: rgba(52, 37, 86, 0.76);
+      --bg-bubble-other: rgba(38, 27, 64, 0.78);
+      --bg-bubble-me: linear-gradient(145deg, #c084fc 0%, #9333ea 52%, #6d28d9 100%);
+      --text-primary: #f5f3ff;
+      --text-secondary: #c4b5fd;
+      --text-me: #ffffff;
+      --accent-solid: #c084fc;
+      --accent-soft: rgba(192, 132, 252, 0.20);
+      --border-soft: rgba(192, 132, 252, 0.24);
+      --bubble-shadow-me: 0 12px 26px -6px rgba(0, 0, 0, 0.58), 0 4px 14px rgba(147, 51, 234, 0.36), inset 0 1.5px 1px rgba(255, 255, 255, 0.38), inset 0 -2px 5px rgba(46, 16, 101, 0.38);
+      --bubble-shadow-other: 0 12px 24px -8px rgba(0, 0, 0, 0.56), inset 0 1px 1px rgba(255, 255, 255, 0.15), inset 0 -2px 4px rgba(0, 0, 0, 0.36);
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.65);
+      --wp-color-1: #3b1764;
+      --wp-color-2: #140b29;
+      --wp-color-3: #1e3a5f;
+      --wp-pattern-stroke: rgba(192, 132, 252, 0.25);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      margin: 0;
-      padding: 0;
     }
 
     html, body {
-      height: 100dvh;
+      margin: 0;
+      padding: 0;
       width: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: var(--bg-app);
       color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 17px;
-      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
     button {
       font-family: inherit;
-      color: inherit;
+      cursor: pointer;
       border: none;
       background: none;
-      cursor: pointer;
+      color: inherit;
     }
 
     input, textarea {
@@ -81,7 +192,7 @@
       color: var(--text-primary);
     }
 
-    /* ==================== HAUPTCONTAINER ==================== */
+    /* ==================== APP SHELL & HINTERGRUND ==================== */
     .app-shell {
       position: relative;
       display: flex;
@@ -96,105 +207,117 @@
 
     @media (min-width: 600px) {
       .app-shell {
-        box-shadow: var(--shadow-md);
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.18);
         border-left: 1px solid var(--border-soft);
         border-right: 1px solid var(--border-soft);
       }
     }
 
-    /* ==================== SETUP-BILDSCHIRM (ERSTER START) ==================== */
-    .setup-screen {
+    .chat-wallpaper-layer {
+      position: absolute;
+      inset: -24px;
+      z-index: 0;
+      pointer-events: none;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: opacity 0.25s ease, filter 0.25s ease, background-image 0.3s ease;
+    }
+
+    /* ==================== SETUP OVERLAY (ERSTER START) ==================== */
+    .setup-overlay {
       position: absolute;
       inset: 0;
-      z-index: 200;
+      z-index: 60;
       background: var(--bg-app);
-      display: none;
-      flex-direction: column;
+      display: flex;
+      align-items: center;
       justify-content: center;
-      padding: calc(24px + var(--safe-top)) 22px calc(24px + var(--safe-bottom));
+      padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
       overflow-y: auto;
     }
 
-    .setup-screen.active {
-      display: flex;
+    .setup-overlay.hidden {
+      display: none;
     }
 
     .setup-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 28px;
-      padding: 28px 22px;
-      box-shadow: var(--shadow-md);
       width: 100%;
-      max-width: 440px;
-      margin: auto;
+      max-width: 400px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-soft);
+      border-radius: 30px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
     }
 
     .setup-logo {
       width: 78px;
       height: 78px;
+      margin: 0 auto 16px;
       border-radius: 24px;
-      margin: 0 auto 14px;
-      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      background: var(--bg-bubble-me);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 38px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--bubble-shadow-me);
     }
 
-    .setup-title {
-      text-align: center;
-      font-size: 26px;
+    .setup-card h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
       font-weight: 800;
-      margin-bottom: 6px;
+      letter-spacing: -0.02em;
     }
 
-    .setup-sub {
-      text-align: center;
-      font-size: 15.5px;
+    .setup-card p {
+      margin: 0 0 22px;
+      font-size: 16px;
+      line-height: 1.45;
       color: var(--text-secondary);
-      margin-bottom: 22px;
     }
 
     .field-group {
+      text-align: left;
       margin-bottom: 16px;
     }
 
     .field-label {
       display: block;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       margin-bottom: 7px;
       color: var(--text-primary);
     }
 
-    .text-input {
+    .text-field {
       width: 100%;
       height: 52px;
+      padding: 0 16px;
       border-radius: 16px;
       border: 1.5px solid var(--border-soft);
       background: var(--bg-input);
-      padding: 0 16px;
       font-size: 17px;
       outline: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .text-input:focus {
+    .text-field:focus {
       border-color: var(--accent-solid);
-      background: var(--bg-card);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .primary-btn {
       width: 100%;
       height: 54px;
       border-radius: 18px;
-      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      background: var(--bg-bubble-me);
       color: #ffffff;
       font-size: 18px;
       font-weight: 700;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--bubble-shadow-me);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -203,41 +326,43 @@
     }
 
     .primary-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .secondary-btn {
       width: 100%;
       height: 48px;
+      margin-top: 10px;
       border-radius: 16px;
       background: var(--bg-input);
+      border: 1px solid var(--border-soft);
       color: var(--text-primary);
-      font-size: 16px;
-      font-weight: 600;
-      margin-top: 10px;
+      font-size: 15.5px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: transform 0.14s ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
     }
 
     .danger-btn {
-      width: 100%;
-      height: 46px;
-      border-radius: 16px;
-      background: rgba(225, 29, 72, 0.10);
-      color: var(--accent-solid);
-      font-size: 15px;
-      font-weight: 600;
-      margin-top: 10px;
+      color: #dc2626;
+      background: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.22);
     }
 
     /* ==================== HEADER ==================== */
     .chat-header {
+      position: relative;
       padding: calc(10px + var(--safe-top)) 14px 10px;
       background: var(--bg-header);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-bottom: 1px solid var(--border-soft);
       display: flex;
       align-items: center;
@@ -258,14 +383,14 @@
       width: 46px;
       height: 46px;
       border-radius: 16px;
-      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      background: var(--bg-bubble-me);
       color: #ffffff;
       font-size: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--bubble-shadow-me);
     }
 
     .header-info {
@@ -273,8 +398,9 @@
     }
 
     .header-title {
-      font-size: 18.5px;
+      font-size: 19px;
       font-weight: 800;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -285,8 +411,9 @@
       align-items: center;
       gap: 6px;
       font-size: 13.5px;
+      font-weight: 600;
       color: var(--text-secondary);
-      font-weight: 500;
+      margin-top: 2px;
     }
 
     .status-dot {
@@ -298,8 +425,8 @@
     }
 
     .status-dot.online {
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
     }
 
     .header-actions {
@@ -309,18 +436,20 @@
       flex-shrink: 0;
     }
 
-    /* ==================== GROSSE, LEICHT TREFFBARE ICON-BUTTONS ==================== */
     .icon-btn {
       width: 48px;
       height: 48px;
       border-radius: 16px;
       background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-soft);
       color: var(--text-primary);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -328,21 +457,17 @@
       transform: scale(0.92);
     }
 
-    .icon-btn.heart-btn {
+    .icon-btn.active-pill {
       background: var(--accent-soft);
-      color: var(--accent-solid);
-    }
-
-    .icon-btn.walkie-auto-on {
-      background: var(--accent-soft);
+      border-color: var(--accent-solid);
       color: var(--accent-solid);
     }
 
     .icon-btn.walkie-btn {
-      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      background: var(--bg-bubble-me);
       color: #ffffff;
       border: none;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--bubble-shadow-me);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -351,33 +476,41 @@
 
     .icon-btn.walkie-btn.holding {
       transform: scale(1.12);
-      box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.28);
+      box-shadow: 0 0 0 6px var(--accent-soft);
     }
 
     .icon-btn.send-btn {
-      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      background: var(--bg-bubble-me);
       color: #ffffff;
       border: none;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--bubble-shadow-me);
     }
 
     /* ==================== CHAT-VERLAUF ==================== */
     .chat-list {
+      position: relative;
+      z-index: 5;
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding: 16px 14px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .empty-state {
       margin: auto;
       text-align: center;
-      padding: 28px 20px;
+      padding: 28px 22px;
       max-width: 320px;
       color: var(--text-secondary);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      box-shadow: var(--bubble-shadow-other);
     }
 
     .empty-state-emoji {
@@ -385,22 +518,23 @@
       margin-bottom: 10px;
     }
 
-    .empty-state h3 {
-      font-size: 19px;
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
       color: var(--text-primary);
-      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.45;
     }
 
     .msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 84%;
-      animation: msgPop 0.2s ease-out;
-    }
-
-    @keyframes msgPop {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      max-width: 85%;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .msg-row.me {
@@ -417,32 +551,44 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text-secondary);
-      margin: 0 6px 4px;
+      margin: 0 8px 4px;
     }
 
     .msg-bubble {
       position: relative;
-      padding: 12px 16px;
-      border-radius: 22px;
+      padding: 13px 16px;
+      border-radius: 24px;
       font-size: 17.5px;
       line-height: 1.42;
       word-break: break-word;
       user-select: none;
       -webkit-user-select: none;
-      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      transform: translateZ(0);
     }
 
+    .msg-bubble:active {
+      transform: scale(0.975) translateY(1px);
+    }
+
+    /* 3D-Glaseffekt für eigene Nachrichten */
     .msg-row.me .msg-bubble {
       background: var(--bg-bubble-me);
       color: var(--text-me);
-      border-bottom-right-radius: 6px;
+      border-bottom-right-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: var(--bubble-shadow-me);
     }
 
+    /* 3D-Milchglas für Nachrichten des Partners */
     .msg-row.other .msg-bubble {
       background: var(--bg-bubble-other);
+      backdrop-filter: saturate(160%) blur(16px);
+      -webkit-backdrop-filter: saturate(160%) blur(16px);
       color: var(--text-primary);
       border: 1px solid var(--border-soft);
-      border-bottom-left-radius: 6px;
+      border-bottom-left-radius: 7px;
+      box-shadow: var(--bubble-shadow-other);
     }
 
     .msg-text {
@@ -450,116 +596,124 @@
     }
 
     .msg-heart-big {
-      font-size: 42px;
+      font-size: 46px;
       line-height: 1.1;
       text-align: center;
-      padding: 4px 10px;
+      padding: 2px 6px;
     }
 
     .msg-image {
       display: block;
-      max-width: 100%;
-      max-height: 290px;
-      border-radius: 16px;
+      max-width: 245px;
+      width: 100%;
+      max-height: 310px;
       object-fit: cover;
-      cursor: pointer;
-      margin-bottom: 4px;
-    }
-
-    .msg-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 5px;
-      margin-top: 5px;
-      font-size: 12px;
-      opacity: 0.8;
-    }
-
-    .msg-reaction {
-      position: absolute;
-      bottom: -11px;
-      right: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 99px;
-      padding: 2px 7px;
-      font-size: 15px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .msg-row.me .msg-reaction {
-      right: auto;
-      left: 12px;
-    }
-
-    .msg-row.has-reaction {
-      margin-bottom: 8px;
-    }
-
-    /* ==================== SPRACHNACHRICHT & WALKIE-TALKIE PLAYER ==================== */
-    .walkie-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 99px;
+      border-radius: 16px;
       margin-bottom: 6px;
-      background: rgba(255, 255, 255, 0.22);
+      cursor: zoom-in;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
-    .msg-row.other .walkie-badge {
-      background: var(--accent-soft);
-      color: var(--accent-solid);
-    }
-
-    .voice-player {
+    /* Audio- & Walkie-Player */
+    .audio-card {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 205px;
+      padding: 2px 0;
     }
 
-    .voice-play-btn {
+    .audio-play-btn {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.24);
       color: inherit;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       font-size: 18px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
     }
 
-    .msg-row.other .voice-play-btn {
+    .msg-row.other .audio-play-btn {
       background: var(--accent-soft);
       color: var(--accent-solid);
     }
 
-    .voice-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      font-size: 14.5px;
-      font-weight: 600;
+    .audio-meta {
+      flex: 1;
+      min-width: 0;
     }
 
-    .voice-dur {
-      font-size: 13px;
-      opacity: 0.85;
-      font-variant-numeric: tabular-nums;
+    .audio-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .audio-bar-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.32);
+      overflow: hidden;
+    }
+
+    .msg-row.other .audio-bar-bg {
+      background: var(--border-soft);
+    }
+
+    .audio-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: currentColor;
+      transition: width 0.1s linear;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      font-size: 12px;
+      margin-top: 5px;
+      opacity: 0.8;
+    }
+
+    .msg-reaction-badge {
+      position: absolute;
+      bottom: -12px;
+      right: 12px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-soft);
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-row.me .msg-reaction-badge {
+      right: auto;
+      left: 12px;
+    }
+
+    .msg-row.has-reaction {
+      margin-bottom: 10px;
     }
 
     /* ==================== EINGABELEISTE & AUFNAHME-LEISTE ==================== */
     .composer-wrap {
+      position: relative;
       padding: 10px 12px calc(10px + var(--safe-bottom));
       background: var(--bg-header);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-top: 1px solid var(--border-soft);
       flex-shrink: 0;
       z-index: 20;
@@ -571,109 +725,80 @@
       gap: 8px;
     }
 
-    .composer-input-wrap {
+    .composer-input-box {
       flex: 1;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 22px;
-      padding: 10px 14px;
       min-height: 48px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 10px 15px;
       display: flex;
       align-items: center;
-    }
-
-    .composer-input-wrap:focus-within {
-      border-color: var(--accent-solid);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
     .composer-textarea {
       width: 100%;
+      max-height: 110px;
       border: none;
-      outline: none;
       background: transparent;
       resize: none;
+      outline: none;
       font-size: 17px;
       line-height: 1.35;
-      max-height: 110px;
+      padding: 0;
     }
 
-    .recording-bar {
+    .composer-textarea::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.78;
+    }
+
+    .record-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--accent-solid);
-      border-radius: 20px;
-      padding: 8px 12px;
+      height: 50px;
+      padding: 0 6px;
     }
 
-    .recording-bar.active {
+    .record-bar.active {
       display: flex;
     }
 
-    .rec-indicator {
+    .composer-bar.hidden {
+      display: none;
+    }
+
+    .record-indicator {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 16.5px;
+      font-size: 17px;
       font-weight: 700;
-      color: var(--accent-solid);
-      font-variant-numeric: tabular-nums;
+      color: #ef4444;
     }
 
-    .rec-dot {
-      width: 12px;
-      height: 12px;
+    .record-pulse {
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      background: var(--accent-solid);
-      animation: recBlink 1s infinite;
-    }
-
-    @keyframes recBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    .rec-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .rec-btn {
-      height: 44px;
-      padding: 0 14px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .rec-btn.cancel {
-      background: var(--bg-input);
-      color: var(--text-primary);
-    }
-
-    .rec-btn.send {
-      background: var(--accent-solid);
-      color: #ffffff;
+      background: #ef4444;
+      animation: pulseDot 1s infinite;
     }
 
     /* ==================== WALKIE-TALKIE LIVE OVERLAY ==================== */
     .walkie-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(26, 11, 18, 0.76);
+      z-index: 70;
+      background: rgba(15, 6, 12, 0.56);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      z-index: 260;
-      color: #ffffff;
-      text-align: center;
-      padding: 24px;
       pointer-events: none;
     }
 
@@ -681,45 +806,52 @@
       display: flex;
     }
 
-    .walkie-pulse-ring {
-      width: 112px;
-      height: 112px;
+    .walkie-pill {
+      background: var(--bg-card-solid);
+      border: 2px solid var(--accent-solid);
+      border-radius: 32px;
+      padding: 28px 34px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.16s ease;
+    }
+
+    .walkie-ring {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 14px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fb7185, #e11d48);
+      background: var(--bg-bubble-me);
+      color: #ffffff;
+      font-size: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 46px;
-      box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
-      animation: walkiePulse 1.2s infinite;
+      box-shadow: 0 0 0 12px var(--accent-soft);
+      animation: pulseRing 1.1s infinite;
     }
 
-    @keyframes walkiePulse {
-      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); transform: scale(1); }
-      70% { box-shadow: 0 0 0 32px rgba(244, 63, 94, 0); transform: scale(1.06); }
-      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); transform: scale(1); }
-    }
-
-    .walkie-overlay-title {
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .walkie-overlay-timer {
-      font-size: 28px;
+    .walkie-pill h3 {
+      margin: 0 0 4px;
+      font-size: 21px;
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #fda4af;
     }
 
-    /* ==================== EINSTELLUNGEN MODAL ==================== */
+    .walkie-pill p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ==================== MODALS (EINSTELLUNGEN & LIGHTBOX) ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 220;
-      background: rgba(20, 8, 14, 0.48);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      z-index: 80;
+      background: rgba(12, 6, 10, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -732,7 +864,7 @@
     @media (min-width: 600px) {
       .modal-backdrop {
         align-items: center;
-        padding: 20px;
+        padding: 16px;
       }
     }
 
@@ -741,7 +873,7 @@
       max-width: 500px;
       max-height: 90dvh;
       overflow-y: auto;
-      background: var(--bg-card);
+      background: var(--bg-card-solid);
       border-radius: 28px 28px 0 0;
       padding: 22px 20px calc(24px + var(--safe-bottom));
       box-shadow: var(--shadow-md);
@@ -768,23 +900,126 @@
 
     .theme-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
     .theme-option {
-      height: 50px;
+      height: 52px;
+      padding: 0 12px;
       border-radius: 16px;
       background: var(--bg-input);
       border: 2px solid transparent;
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .theme-option:active {
+      transform: scale(0.97);
     }
 
     .theme-option.active {
       border-color: var(--accent-solid);
       background: var(--accent-soft);
       color: var(--accent-solid);
+    }
+
+    .theme-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .wallpaper-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wp-option {
+      height: 54px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 2px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .wp-option:active {
+      transform: scale(0.96);
+    }
+
+    .wp-option.active {
+      border-color: var(--accent-solid);
+      background: var(--accent-soft);
+      color: var(--accent-solid);
+    }
+
+    .slider-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .slider-header span:last-child {
+      color: var(--accent-solid);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--border-soft);
+      outline: none;
+    }
+
+    .glass-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-solid);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
     }
 
     .settings-divider {
@@ -801,123 +1036,75 @@
       padding: 12px 14px;
       border-radius: 16px;
       background: var(--bg-input);
+      border: 1px solid var(--border-soft);
       margin-bottom: 12px;
     }
 
-    .toggle-info {
+    .toggle-text {
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
-    .toggle-title {
-      font-size: 15.5px;
-      font-weight: 700;
+    .toggle-text strong {
+      font-size: 15px;
     }
 
-    .toggle-sub {
+    .toggle-text span {
       font-size: 13px;
       color: var(--text-secondary);
     }
 
-    .toggle-switch {
-      position: relative;
-      width: 52px;
-      height: 30px;
+    .switch-input {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--accent-solid);
       flex-shrink: 0;
     }
 
-    .toggle-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .toggle-slider {
-      position: absolute;
-      inset: 0;
-      border-radius: 99px;
-      background: rgba(128, 128, 128, 0.34);
-      transition: background 0.2s ease;
-      cursor: pointer;
-    }
-
-    .toggle-slider::before {
-      content: "";
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      left: 3px;
-      top: 3px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-      transition: transform 0.2s ease;
-    }
-
-    .toggle-switch input:checked + .toggle-slider {
-      background: var(--accent-solid);
-    }
-
-    .toggle-switch input:checked + .toggle-slider::before {
-      transform: translateX(22px);
-    }
-
-    .push-box {
+    .push-topic-box {
       background: var(--bg-input);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 16px;
+      border: 1px dashed var(--accent-solid);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
     }
 
     .push-topic-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 14.5px;
-      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
       color: var(--accent-solid);
-      background: var(--bg-card);
-      padding: 10px 12px;
-      border-radius: 12px;
       word-break: break-all;
-      margin: 8px 0 10px;
-      border: 1px solid var(--border-soft);
-    }
-
-    .push-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
       margin-bottom: 10px;
     }
 
-    .push-mini-btn {
-      height: 44px;
+    .push-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .small-btn {
+      height: 42px;
       border-radius: 12px;
-      background: var(--bg-card);
+      background: var(--bg-card-solid);
       border: 1px solid var(--border-soft);
-      font-size: 14.5px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
-    .push-steps {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    /* ==================== LIGHTBOX & TOAST & HERZ-ANIMATION ==================== */
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      z-index: 250;
-      background: rgba(10, 4, 8, 0.94);
+      z-index: 95;
+      background: rgba(0, 0, 0, 0.92);
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -929,7 +1116,7 @@
 
     .lightbox img {
       max-width: 100%;
-      max-height: 82dvh;
+      max-height: 86dvh;
       border-radius: 16px;
       object-fit: contain;
     }
@@ -947,26 +1134,24 @@
       font-weight: 700;
     }
 
+    /* Toast & Schwebende Herzen */
     .toast {
       position: fixed;
-      top: calc(70px + var(--safe-top));
+      top: calc(74px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: #2d1420;
+      background: rgba(24, 12, 18, 0.9);
       color: #ffffff;
       padding: 10px 18px;
       border-radius: 99px;
-      font-size: 15px;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
+      font-size: 14.5px;
+      font-weight: 700;
+      z-index: 100;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 300;
       white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
 
     .toast.show {
@@ -976,47 +1161,65 @@
 
     .floating-heart {
       position: fixed;
-      bottom: 80px;
+      bottom: 88px;
       font-size: 30px;
       pointer-events: none;
-      z-index: 240;
-      animation: floatUp 2.2s ease-out forwards;
+      z-index: 90;
+      animation: floatUp 1.8s ease-out forwards;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.45; }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
     }
 
     @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.7); opacity: 1; }
-      100% { transform: translateY(-75vh) scale(1.35); opacity: 0; }
+      0% { opacity: 0; transform: translateY(0) scale(0.6); }
+      15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-260px) scale(1.35); }
     }
   </style>
 </head>
-<body data-theme="light">
+<body data-theme="rose-light">
   <div class="app-shell">
+    <!-- Hintergrundbild-Ebene (Themes, Muster oder eigenes Foto mit Glaseffekt) -->
+    <div class="chat-wallpaper-layer" id="chat-wallpaper-layer"></div>
 
     <!-- ==================== ERSTER START / SETUP ==================== -->
-    <section class="setup-screen" id="setup-screen">
+    <div class="setup-overlay hidden" id="setup-overlay">
       <div class="setup-card">
-        <div class="setup-logo">💕</div>
-        <h1 class="setup-title">DuoChat</h1>
-        <p class="setup-sub">Euer privater Chat – ganz ohne Account oder komplizierte Einrichtung.</p>
+        <div class="setup-logo">💬</div>
+        <h1>DuoChat</h1>
+        <p>Euer privater, verschlüsselter Chat – ganz ohne Konto. Einfach Name und gemeinsamen Raum-Code eintippen.</p>
 
         <div class="field-group">
           <label class="field-label" for="setup-name">Dein Name</label>
-          <input class="text-input" id="setup-name" type="text" placeholder="z. B. Schatz oder dein Name" maxlength="24" />
+          <input class="text-field" id="setup-name" type="text" placeholder="z. B. Schatz" autocomplete="off" />
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="setup-room">Euer geheimer Raum-Code</label>
-          <input class="text-input" id="setup-room" type="text" placeholder="z. B. liebe-2026-geheim" maxlength="40" />
+          <label class="field-label" for="setup-room">Geheimer Raum-Code (auf beiden iPhones gleich)</label>
+          <input class="text-field" id="setup-room" type="text" placeholder="z. B. unser-geheimcode-2026" autocomplete="off" />
         </div>
 
-        <button class="primary-btn" id="setup-start-btn" type="button">Chat starten ❤️</button>
+        <button class="primary-btn" id="setup-start-btn" type="button">❤️ Chat starten</button>
       </div>
-    </section>
+    </div>
 
     <!-- ==================== HEADER ==================== -->
     <header class="chat-header">
       <div class="header-left">
-        <div class="header-avatar">💕</div>
+        <div class="header-avatar">❤️</div>
         <div class="header-info">
           <div class="header-title" id="header-title">DuoChat</div>
           <div class="header-status">
@@ -1027,66 +1230,53 @@
       </div>
 
       <div class="header-actions">
-        <!-- Walkie-Talkie Auto-Play Schnell-Schalter -->
-        <button class="icon-btn walkie-auto-on" id="walkie-auto-btn" type="button" aria-label="Walkie-Talkie Auto-Play" title="Walkie-Talkie Auto-Play">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
-            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
-            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
-            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
-            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>
+        <button class="icon-btn active-pill" id="walkie-auto-quick-btn" type="button" title="Walkie-Talkie Auto-Play umschalten" aria-label="Walkie-Talkie Auto-Play">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
         </button>
-
-        <!-- Herzchen-Ping senden -->
-        <button class="icon-btn heart-btn" id="heart-ping-btn" type="button" aria-label="Herzchen senden" title="Herzchen senden">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-          </svg>
+        <button class="icon-btn" id="heart-btn" type="button" title="Herzchen senden" aria-label="Herzchen senden">
+          <span style="font-size: 22px; line-height: 1;">❤️</span>
         </button>
-
-        <!-- Einstellungen -->
-        <button class="icon-btn" id="settings-btn" type="button" aria-label="Einstellungen" title="Einstellungen">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="icon-btn" id="settings-btn" type="button" title="Einstellungen" aria-label="Einstellungen">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
       </div>
     </header>
 
     <!-- ==================== CHAT-VERLAUF ==================== -->
-    <main class="chat-list" id="chat-list"></main>
+    <main class="chat-list" id="chat-list">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-state-emoji">💕</div>
+        <h2>Willkommen im DuoChat</h2>
+        <p>Schreibt euch Nachrichten, schickt Fotos, haltet 📻 zum Funken gedrückt oder tippt doppelt auf eine Nachricht für ein ❤️.</p>
+      </div>
+    </main>
 
     <!-- ==================== EINGABELEISTE ==================== -->
     <footer class="composer-wrap">
-      <!-- Sprachnachricht Aufnahme-Leiste -->
-      <div class="recording-bar" id="recording-bar">
-        <div class="rec-indicator">
-          <span class="rec-dot"></span>
-          <span id="rec-timer">0:00</span>
-        </div>
-        <div class="rec-actions">
-          <button class="rec-btn cancel" id="rec-cancel-btn" type="button">Abbrechen</button>
-          <button class="rec-btn send" id="rec-send-btn" type="button">Senden</button>
-        </div>
-      </div>
-
       <!-- Normale Eingabeleiste -->
       <div class="composer-bar" id="composer-bar">
-        <!-- Foto senden -->
-        <button class="icon-btn" id="photo-btn" type="button" aria-label="Foto senden" title="Foto senden">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <input id="photo-input" type="file" accept="image/*" style="display:none" />
+        <button class="icon-btn" id="photo-btn" type="button" title="Foto senden" aria-label="Foto senden">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
             <polyline points="21 15 16 10 5 21"></polyline>
           </svg>
         </button>
-        <input id="photo-input" type="file" accept="image/*" style="display:none" />
 
-        <!-- Sprachnachricht -->
-        <button class="icon-btn" id="voice-btn" type="button" aria-label="Sprachnachricht aufnehmen" title="Sprachnachricht">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="composer-input-box">
+          <textarea class="composer-textarea" id="msg-input" rows="1" placeholder="Nachricht schreiben…"></textarea>
+        </div>
+
+        <button class="icon-btn" id="voice-btn" type="button" title="Sprachnachricht aufnehmen" aria-label="Sprachnachricht">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="23"></line>
@@ -1094,25 +1284,27 @@
           </svg>
         </button>
 
-        <!-- Walkie-Talkie: Gedrückt halten zum Funken -->
-        <button class="icon-btn walkie-btn" id="walkie-btn" type="button" aria-label="Gedrückt halten zum Funken" title="Gedrückt halten zum Funken">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
-            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
-            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
-            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
-            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>
-          </svg>
+        <button class="icon-btn walkie-btn" id="walkie-btn" type="button" title="Gedrückt halten für Walkie-Talkie" aria-label="Walkie-Talkie">
+          <span style="font-size: 22px; line-height: 1;">📻</span>
         </button>
 
-        <!-- Texteingabe -->
-        <div class="composer-input-wrap">
-          <textarea class="composer-textarea" id="msg-input" rows="1" placeholder="Nachricht…"></textarea>
-        </div>
+        <button class="icon-btn send-btn" id="send-btn" type="button" style="display:none;" title="Senden" aria-label="Senden">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
 
-        <!-- Senden -->
-        <button class="icon-btn send-btn" id="send-btn" type="button" aria-label="Senden" title="Senden">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Aufnahme-Leiste für Sprachnachricht -->
+      <div class="record-bar" id="record-bar">
+        <button class="icon-btn" id="record-cancel-btn" type="button" title="Abbrechen" aria-label="Aufnahme abbrechen">✕</button>
+        <div class="record-indicator">
+          <span class="record-pulse"></span>
+          <span id="record-timer">0:00</span>
+        </div>
+        <button class="icon-btn send-btn" id="record-send-btn" type="button" title="Sprachnachricht senden" aria-label="Senden">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="22" y1="2" x2="11" y2="13"></line>
             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
           </svg>
@@ -1121,101 +1313,144 @@
     </footer>
   </div>
 
+  <!-- ==================== WALKIE-TALKIE LIVE OVERLAY ==================== -->
+  <div class="walkie-overlay" id="walkie-overlay">
+    <div class="walkie-pill">
+      <div class="walkie-ring">📻</div>
+      <h3>Funk läuft…</h3>
+      <p id="walkie-timer">Loslassen zum Senden · 0:00</p>
+    </div>
+  </div>
+
   <!-- ==================== EINSTELLUNGEN MODAL ==================== -->
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title">Einstellungen</h2>
-        <button class="icon-btn" id="settings-close-btn" type="button" aria-label="Schließen">✕</button>
+        <span class="modal-title">Einstellungen &amp; Design</span>
+        <button class="icon-btn" id="settings-close-btn" type="button" style="width: 40px; height: 40px;">✕</button>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="set-name">Dein Name</label>
-        <input class="text-input" id="set-name" type="text" maxlength="24" />
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="set-room">Geheimer Raum-Code (auf beiden Handys gleich)</label>
-        <input class="text-input" id="set-room" type="text" maxlength="40" />
-      </div>
-
-      <button class="secondary-btn" id="copy-room-btn" type="button" style="margin-bottom: 16px;">📋 Raum-Code kopieren</button>
-
-      <div class="field-group">
-        <span class="field-label">Design</span>
+        <span class="field-label">Design &amp; Farb-Theme</span>
         <div class="theme-grid">
-          <button class="theme-option" id="theme-light-btn" type="button">🌸 Rosé Hell</button>
-          <button class="theme-option" id="theme-dark-btn" type="button">🌙 Nacht-Rosé</button>
+          <button class="theme-option" data-theme-btn="rose-light" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #fda4af, #e11d48);"></span>
+            <span>Rosé Glas</span>
+          </button>
+          <button class="theme-option" data-theme-btn="rose-dark" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #2d1220, #f43f5e);"></span>
+            <span>Nacht-Rosé</span>
+          </button>
+          <button class="theme-option" data-theme-btn="midnight" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #0f172a, #38bdf8);"></span>
+            <span>Mitternacht</span>
+          </button>
+          <button class="theme-option" data-theme-btn="sage" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #a7f3d0, #059669);"></span>
+            <span>Salbei</span>
+          </button>
+          <button class="theme-option" data-theme-btn="champagne" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #f3dec0, #b7793a);"></span>
+            <span>Champagner</span>
+          </button>
+          <button class="theme-option" data-theme-btn="aurora" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #1e1136, #c084fc);"></span>
+            <span>Aurora</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Chat-Hintergrund &amp; Glaseffekt</span>
+        <div class="wallpaper-grid">
+          <button class="wp-option" data-wp-btn="none" type="button"><span>✨</span><span>Clean</span></button>
+          <button class="wp-option" data-wp-btn="mesh" type="button"><span>🌈</span><span>Seide</span></button>
+          <button class="wp-option" data-wp-btn="hearts" type="button"><span>💕</span><span>Herzen</span></button>
+          <button class="wp-option" data-wp-btn="stars" type="button"><span>🌟</span><span>Sterne</span></button>
+          <button class="wp-option" data-wp-btn="waves" type="button"><span>🌊</span><span>Wellen</span></button>
+          <button class="wp-option" data-wp-btn="custom" id="wp-custom-btn" type="button"><span>🖼️</span><span>Eigenes</span></button>
+        </div>
+
+        <input id="wallpaper-file-input" type="file" accept="image/*" style="display:none" />
+        <button class="secondary-btn" id="upload-wallpaper-btn" type="button" style="margin-top: 0;">🖼️ Eigenes Hintergrundbild aus Galerie wählen</button>
+
+        <div class="slider-card">
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>Hintergrund-Stärke (schwach ↔ stark)</span>
+              <span id="bg-opacity-val">55%</span>
+            </div>
+            <input class="glass-range" id="bg-opacity-slider" type="range" min="0" max="100" value="55" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>Glaseffekt / Weichzeichner</span>
+              <span id="bg-blur-val">4 px</span>
+            </div>
+            <input class="glass-range" id="bg-blur-slider" type="range" min="0" max="18" value="4" />
+          </div>
         </div>
       </div>
 
       <div class="settings-divider"></div>
 
-      <!-- Walkie-Talkie Auto-Play Einstellung -->
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <span class="toggle-title">📻 Walkie-Talkie Auto-Play</span>
-          <span class="toggle-sub">Funksprüche sofort laut abspielen</span>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="set-walkie-autoplay" checked />
-          <span class="toggle-slider"></span>
-        </label>
+      <div class="field-group">
+        <label class="field-label" for="set-name">Dein Name</label>
+        <input class="text-field" id="set-name" type="text" />
       </div>
 
-      <!-- Push-Mitteilungen über die kostenlose ntfy App -->
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <span class="toggle-title">🔔 Push-Mitteilungen (ntfy App)</span>
-          <span class="toggle-sub">Diskreter Ping auf dem Sperrbildschirm</span>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="set-push-enabled" checked />
-          <span class="toggle-slider"></span>
-        </label>
+      <div class="field-group">
+        <label class="field-label" for="set-room">Geheimer Raum-Code</label>
+        <input class="text-field" id="set-room" type="text" />
       </div>
 
-      <div class="push-box">
-        <div style="font-size: 14.5px; font-weight: 700;">Euer Push-Kanal für die ntfy-App:</div>
-        <div class="push-topic-code" id="push-topic-display">duochat-raum-push</div>
-        <div class="push-actions">
-          <button class="push-mini-btn" id="copy-push-btn" type="button">📋 Kopieren</button>
-          <button class="push-mini-btn" id="test-push-btn" type="button">🔔 Test-Push</button>
+      <button class="primary-btn" id="set-save-btn" type="button">💾 Speichern &amp; neu verbinden</button>
+
+      <div class="settings-divider"></div>
+
+      <label class="toggle-row">
+        <div class="toggle-text">
+          <strong>📻 Walkie-Talkie Auto-Play</strong>
+          <span>Funksprüche sofort laut abspielen, wenn DuoChat offen ist</span>
         </div>
-        <div class="push-steps">
-          <strong>So geht's:</strong> 1. Kostenlose App <strong>ntfy</strong> im App Store laden &amp; Mitteilungen erlauben. 2. In ntfy auf <strong>+</strong> tippen und diesen Kanalnamen abonnieren.
+        <input class="switch-input" id="set-walkie-autoplay" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <div class="toggle-text">
+          <strong>🔔 Push-Mitteilungen (ntfy-App)</strong>
+          <span>Sendet diskreten Hinweis ans andere iPhone</span>
+        </div>
+        <input class="switch-input" id="set-push-enabled" type="checkbox" checked />
+      </label>
+
+      <div class="push-topic-box">
+        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">Euer Push-Kanal für die ntfy-App:</div>
+        <div class="push-topic-code" id="push-topic-display">duochat-...-push</div>
+        <div class="push-btn-row">
+          <button class="small-btn" id="copy-push-btn" type="button">📋 Kopieren</button>
+          <button class="small-btn" id="test-push-btn" type="button">🔔 Test-Push</button>
         </div>
       </div>
 
-      <button class="primary-btn" id="set-save-btn" type="button">Änderungen speichern</button>
-      <button class="danger-btn" id="clear-chat-btn" type="button">Lokalen Chat-Verlauf leeren</button>
+      <button class="secondary-btn danger-btn" id="clear-chat-btn" type="button">🗑️ Chat-Verlauf auf diesem iPhone leeren</button>
     </div>
   </div>
 
-  <!-- ==================== BILD-VOLLBILD LIGHTBOX ==================== -->
+  <!-- ==================== FOTO-LIGHTBOX ==================== -->
   <div class="lightbox" id="lightbox">
     <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Schließen">✕</button>
-    <img id="lightbox-img" src="" alt="Vollbild" />
+    <img id="lightbox-img" src="" alt="Foto" />
   </div>
 
-  <!-- ==================== TOAST BANNER ==================== -->
+  <!-- ==================== TOAST ==================== -->
   <div class="toast" id="toast"></div>
 
-  <!-- ==================== WALKIE-TALKIE LIVE OVERLAY ==================== -->
-  <div class="walkie-overlay" id="walkie-overlay">
-    <div class="walkie-pulse-ring">📻</div>
-    <div class="walkie-overlay-title">📻 Funk aktiv – Sprich jetzt…</div>
-    <div class="walkie-overlay-timer" id="walkie-timer">0:00</div>
-    <div style="font-size: 15px; opacity: 0.85;">Loslassen zum sofortigen Senden</div>
-  </div>
-
   <script>
-    (function () {
+    (() => {
       'use strict';
 
-      // ==========================================================================
-      // 1. EINGEBAUTES ROSÉGOLD APP-ICON & PWA MANIFEST (OHNE EXTRA ICON.PNG)
-      // ==========================================================================
+      /* ==================== 1. EINGEBAUTES ROSÉGOLD APP-ICON & PWA MANIFEST ==================== */
       function initBuiltInAppIcon() {
         try {
           function drawIcon(size) {
@@ -1224,45 +1459,50 @@
             c.height = size;
             const ctx = c.getContext('2d');
 
-            // Edler Roségold-Verlauf
+            // Glänzender Roségold-Hintergrund
             const grad = ctx.createLinearGradient(0, 0, size, size);
-            grad.addColorStop(0, '#fda4af');
+            grad.addColorStop(0, '#ff8fab');
             grad.addColorStop(0.5, '#f43f5e');
-            grad.addColorStop(1, '#be123c');
+            grad.addColorStop(1, '#9f1239');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
-            // Sanfter Glanz oben links
-            const gloss = ctx.createRadialGradient(size * 0.25, size * 0.2, size * 0.05, size * 0.3, size * 0.25, size * 0.65);
-            gloss.addColorStop(0, 'rgba(255,255,255,0.35)');
-            gloss.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = gloss;
+            // Sanfter Lichtglanz oben links
+            const glow = ctx.createRadialGradient(size * 0.25, size * 0.2, size * 0.05, size * 0.25, size * 0.2, size * 0.65);
+            glow.addColorStop(0, 'rgba(255,255,255,0.34)');
+            glow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = glow;
             ctx.fillRect(0, 0, size, size);
 
             // Weiße Sprechblase
-            ctx.fillStyle = '#ffffff';
             const cx = size * 0.5;
             const cy = size * 0.47;
-            const r = size * 0.27;
+            const r = size * 0.28;
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(136, 19, 55, 0.35)';
+            ctx.shadowBlur = size * 0.06;
+            ctx.shadowOffsetY = size * 0.03;
+
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.beginPath();
-            ctx.moveTo(cx - r * 0.65, cy + r * 0.62);
-            ctx.lineTo(cx - r * 1.02, cy + r * 1.05);
-            ctx.lineTo(cx - r * 0.12, cy + r * 0.90);
+            ctx.moveTo(cx - r * 0.62, cy + r * 0.62);
+            ctx.lineTo(cx - r * 1.05, cy + r * 1.08);
+            ctx.lineTo(cx - r * 0.12, cy + r * 0.92);
             ctx.closePath();
             ctx.fill();
 
             // Rotes Herz in der Mitte
+            ctx.shadowColor = 'transparent';
             ctx.fillStyle = '#e11d48';
             const hx = cx;
-            const hy = cy + size * 0.02;
-            const hs = size * 0.125;
+            const hy = cy + size * 0.03;
+            const hs = size * 0.13;
             ctx.beginPath();
             ctx.moveTo(hx, hy + hs * 0.78);
-            ctx.bezierCurveTo(hx - hs * 1.45, hy - hs * 0.2, hx - hs * 0.72, hy - hs * 1.18, hx, hy - hs * 0.45);
+            ctx.bezierCurveTo(hx - hs * 1.45, hy - hs * 0.2, hx - hs * 0.72, hy - hs * 1.18, hx, hy - hs * 0.44);
             ctx.bezierCurveTo(hx + hs * 0.72, hy - hs * 1.18, hx + hs * 1.45, hy - hs * 0.2, hx, hy + hs * 0.78);
             ctx.fill();
 
@@ -1289,110 +1529,37 @@
             short_name: 'DuoChat',
             start_url: window.location.href,
             display: 'standalone',
-            background_color: '#fff5f7',
-            theme_color: '#fff5f7',
+            background_color: '#fff4f7',
+            theme_color: '#fff4f7',
             icons: [
               { src: icon180, sizes: '180x180', type: 'image/png' },
               { src: icon512, sizes: '512x512', type: 'image/png' }
             ]
           };
           const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const manLink = document.createElement('link');
-          manLink.rel = 'manifest';
-          manLink.href = URL.createObjectURL(blob);
-          document.head.appendChild(manLink);
-        } catch (e) {}
+          const mLink = document.createElement('link');
+          mLink.rel = 'manifest';
+          mLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(mLink);
+        } catch (e) {
+          // Optional
+        }
       }
 
-      // ==========================================================================
-      // 2. ZUSTAND, KONSTANTEN & DOM-REFERENZEN
-      // ==========================================================================
-      const STORAGE_KEY = 'duochat_ntfy_config_v2';
-      const DB_NAME = 'DuoChatLocalDB';
-      const DB_STORE = 'messages';
+      /* ==================== 2. KONFIGURATION & STATE ==================== */
+      const STORAGE_KEY = 'duochat_as_config_v2';
+      const MESSAGES_KEY = 'duochat_as_messages_v2';
 
-      let db = null;
-      let memoryMessages = [];
-      let config = loadConfig();
-      let cryptoKey = null;
-      let ntfyTopic = '';
-      let eventSource = null;
-      let reconnectTimer = null;
-
-      // Sprachnachricht Zustand
-      let mediaRecorder = null;
-      let recChunks = [];
-      let recStartTime = 0;
-      let recTimerInterval = null;
-      let recCancelled = false;
-
-      // Audio-Player Zustand
-      let activeAudio = null;
-      let activeAudioBtn = null;
-
-      // Walkie-Talkie & Web Audio Zustand
-      let audioCtx = null;
-      let walkieRecorder = null;
-      let walkieChunks = [];
-      let walkieStartTime = 0;
-      let walkieTimerInterval = null;
-      let walkieHolding = false;
-      let walkiePointerId = null;
-
-      const el = {
-        setupScreen: document.getElementById('setup-screen'),
-        setupName: document.getElementById('setup-name'),
-        setupRoom: document.getElementById('setup-room'),
-        setupStartBtn: document.getElementById('setup-start-btn'),
-        headerTitle: document.getElementById('header-title'),
-        statusDot: document.getElementById('status-dot'),
-        statusText: document.getElementById('status-text'),
-        chatList: document.getElementById('chat-list'),
-        composerBar: document.getElementById('composer-bar'),
-        recordingBar: document.getElementById('recording-bar'),
-        recTimer: document.getElementById('rec-timer'),
-        recCancelBtn: document.getElementById('rec-cancel-btn'),
-        recSendBtn: document.getElementById('rec-send-btn'),
-        msgInput: document.getElementById('msg-input'),
-        sendBtn: document.getElementById('send-btn'),
-        photoBtn: document.getElementById('photo-btn'),
-        photoInput: document.getElementById('photo-input'),
-        voiceBtn: document.getElementById('voice-btn'),
-        walkieBtn: document.getElementById('walkie-btn'),
-        walkieAutoBtn: document.getElementById('walkie-auto-btn'),
-        walkieOverlay: document.getElementById('walkie-overlay'),
-        walkieTimer: document.getElementById('walkie-timer'),
-        heartPingBtn: document.getElementById('heart-ping-btn'),
-        settingsBtn: document.getElementById('settings-btn'),
-        settingsModal: document.getElementById('settings-modal'),
-        settingsCloseBtn: document.getElementById('settings-close-btn'),
-        setName: document.getElementById('set-name'),
-        setRoom: document.getElementById('set-room'),
-        setSaveBtn: document.getElementById('set-save-btn'),
-        clearChatBtn: document.getElementById('clear-chat-btn'),
-        themeLightBtn: document.getElementById('theme-light-btn'),
-        themeDarkBtn: document.getElementById('theme-dark-btn'),
-        setWalkieAutoPlay: document.getElementById('set-walkie-autoplay'),
-        setPushEnabled: document.getElementById('set-push-enabled'),
-        pushTopicDisplay: document.getElementById('push-topic-display'),
-        copyPushBtn: document.getElementById('copy-push-btn'),
-        testPushBtn: document.getElementById('test-push-btn'),
-        copyRoomBtn: document.getElementById('copy-room-btn'),
-        lightbox: document.getElementById('lightbox'),
-        lightboxImg: document.getElementById('lightbox-img'),
-        lightboxClose: document.getElementById('lightbox-close'),
-        toast: document.getElementById('toast')
-      };
-
-      // ==========================================================================
-      // 3. HILFSFUNKTIONEN (CONFIG, TOAST, CLIPBOARD, FORMATIERUNG)
-      // ==========================================================================
       function generateId() {
-        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+        return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
       }
 
-      function normalizeRoom(room) {
-        return String(room || '').trim().toLowerCase().replace(/\s+/g, '-');
+      function sanitizeRoomSlug(room) {
+        return (room || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9_-]/g, '')
+          .slice(0, 40);
       }
 
       function loadConfig() {
@@ -1400,8 +1567,13 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
+            if (!parsed.clientId) parsed.clientId = generateId();
             if (typeof parsed.walkieAutoPlay !== 'boolean') parsed.walkieAutoPlay = true;
             if (typeof parsed.pushEnabled !== 'boolean') parsed.pushEnabled = true;
+            if (!parsed.wallpaper) parsed.wallpaper = 'mesh';
+            if (typeof parsed.bgOpacity !== 'number') parsed.bgOpacity = 55;
+            if (typeof parsed.bgBlur !== 'number') parsed.bgBlur = 4;
+            if (typeof parsed.customWallpaper !== 'string') parsed.customWallpaper = '';
             return parsed;
           }
         } catch (e) {}
@@ -1409,7 +1581,11 @@
           clientId: generateId(),
           name: '',
           room: '',
-          theme: 'light',
+          theme: 'rose-light',
+          wallpaper: 'mesh',
+          customWallpaper: '',
+          bgOpacity: 55,
+          bgBlur: 4,
           walkieAutoPlay: true,
           pushEnabled: true
         };
@@ -1418,476 +1594,518 @@
       function saveConfig() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (e) {
+          showToast('Speicher voll – bitte kleineres Hintergrundbild wählen');
+        }
+      }
+
+      function loadMessages() {
+        try {
+          const raw = localStorage.getItem(MESSAGES_KEY);
+          if (raw) return JSON.parse(raw);
         } catch (e) {}
+        return [];
+      }
+
+      function saveMessages() {
+        try {
+          // Maximal 80 Nachrichten lokal behalten, damit localStorage auf iOS nicht überläuft
+          if (messages.length > 80) {
+            messages = messages.slice(messages.length - 80);
+          }
+          localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
+        } catch (e) {
+          // Älteste Medien entfernen falls Speicher voll
+          messages = messages.slice(-30);
+          try { localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages)); } catch (_) {}
+        }
+      }
+
+      let config = loadConfig();
+      let messages = loadMessages();
+      let eventSource = null;
+      let reconnectTimer = null;
+      let currentAudio = null;
+      let currentAudioBtn = null;
+      let clearConfirmArmed = false;
+
+      // DOM-Elemente
+      const el = {
+        setupOverlay: document.getElementById('setup-overlay'),
+        setupName: document.getElementById('setup-name'),
+        setupRoom: document.getElementById('setup-room'),
+        setupStartBtn: document.getElementById('setup-start-btn'),
+        headerTitle: document.getElementById('header-title'),
+        statusDot: document.getElementById('status-dot'),
+        statusText: document.getElementById('status-text'),
+        walkieAutoQuickBtn: document.getElementById('walkie-auto-quick-btn'),
+        heartBtn: document.getElementById('heart-btn'),
+        settingsBtn: document.getElementById('settings-btn'),
+        chatList: document.getElementById('chat-list'),
+        emptyState: document.getElementById('empty-state'),
+        composerBar: document.getElementById('composer-bar'),
+        msgInput: document.getElementById('msg-input'),
+        photoBtn: document.getElementById('photo-btn'),
+        photoInput: document.getElementById('photo-input'),
+        voiceBtn: document.getElementById('voice-btn'),
+        walkieBtn: document.getElementById('walkie-btn'),
+        sendBtn: document.getElementById('send-btn'),
+        recordBar: document.getElementById('record-bar'),
+        recordCancelBtn: document.getElementById('record-cancel-btn'),
+        recordSendBtn: document.getElementById('record-send-btn'),
+        recordTimer: document.getElementById('record-timer'),
+        walkieOverlay: document.getElementById('walkie-overlay'),
+        walkieTimer: document.getElementById('walkie-timer'),
+        settingsModal: document.getElementById('settings-modal'),
+        settingsCloseBtn: document.getElementById('settings-close-btn'),
+        setName: document.getElementById('set-name'),
+        setRoom: document.getElementById('set-room'),
+        setSaveBtn: document.getElementById('set-save-btn'),
+        clearChatBtn: document.getElementById('clear-chat-btn'),
+        wallpaperLayer: document.getElementById('chat-wallpaper-layer'),
+        themeButtons: document.querySelectorAll('[data-theme-btn]'),
+        wpButtons: document.querySelectorAll('[data-wp-btn]'),
+        wallpaperFileInput: document.getElementById('wallpaper-file-input'),
+        uploadWallpaperBtn: document.getElementById('upload-wallpaper-btn'),
+        bgOpacitySlider: document.getElementById('bg-opacity-slider'),
+        bgOpacityVal: document.getElementById('bg-opacity-val'),
+        bgBlurSlider: document.getElementById('bg-blur-slider'),
+        bgBlurVal: document.getElementById('bg-blur-val'),
+        setWalkieAutoPlay: document.getElementById('set-walkie-autoplay'),
+        setPushEnabled: document.getElementById('set-push-enabled'),
+        pushTopicDisplay: document.getElementById('push-topic-display'),
+        copyPushBtn: document.getElementById('copy-push-btn'),
+        testPushBtn: document.getElementById('test-push-btn'),
+        lightbox: document.getElementById('lightbox'),
+        lightboxImg: document.getElementById('lightbox-img'),
+        lightboxClose: document.getElementById('lightbox-close'),
+        toast: document.getElementById('toast')
+      };
+
+      /* ==================== 3. THEMES, HINTERGRÜNDE & GLASEFFEKT ==================== */
+      const THEME_META_COLORS = {
+        'rose-light': '#fff4f7',
+        'rose-dark': '#160a11',
+        'midnight': '#0b1120',
+        'sage': '#f3f7f4',
+        'champagne': '#faf6f0',
+        'aurora': '#120d1d'
+      };
+
+      function normalizeTheme(theme) {
+        if (theme === 'light') return 'rose-light';
+        if (theme === 'dark') return 'rose-dark';
+        return THEME_META_COLORS[theme] ? theme : 'rose-light';
       }
 
       function applyTheme(theme) {
-        config.theme = theme === 'dark' ? 'dark' : 'light';
+        config.theme = normalizeTheme(theme);
         document.body.setAttribute('data-theme', config.theme);
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', config.theme === 'dark' ? '#190d14' : '#fff5f7');
-        el.themeLightBtn.classList.toggle('active', config.theme === 'light');
-        el.themeDarkBtn.classList.toggle('active', config.theme === 'dark');
+        if (metaTheme) metaTheme.setAttribute('content', THEME_META_COLORS[config.theme] || '#fff4f7');
+        el.themeButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.themeBtn === config.theme);
+        });
         saveConfig();
+        applyWallpaper();
       }
 
-      function showToast(text) {
-        el.toast.textContent = text;
-        el.toast.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2500);
-      }
+      function buildBuiltInWallpaper(kind) {
+        const styles = getComputedStyle(document.body);
+        const c1 = styles.getPropertyValue('--wp-color-1').trim() || '#ffd6e0';
+        const c2 = styles.getPropertyValue('--wp-color-2').trim() || '#ffe8ef';
+        const c3 = styles.getPropertyValue('--wp-color-3').trim() || '#fbcfe8';
+        const stroke = styles.getPropertyValue('--wp-pattern-stroke').trim() || 'rgba(225,29,72,0.22)';
 
-      function copyTextToClipboard(text) {
-        try {
-          const temp = document.createElement('textarea');
-          temp.value = text;
-          temp.style.position = 'fixed';
-          temp.style.opacity = '0';
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
-          showToast('Kopiert 📋');
-        } catch (e) {
-          showToast('Kopieren fehlgeschlagen');
+        if (kind === 'none') {
+          return { bgImage: 'none', bgSize: 'cover', bgRepeat: 'no-repeat' };
         }
-      }
-
-      function formatTime(ts) {
-        try {
-          return new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-        } catch (e) {
-          return '';
+        if (kind === 'mesh') {
+          return {
+            bgImage: `radial-gradient(circle at 18% 20%, ${c1} 0%, transparent 55%), radial-gradient(circle at 85% 28%, ${c3} 0%, transparent 52%), radial-gradient(circle at 50% 85%, ${c1} 0%, ${c2} 65%)`,
+            bgSize: 'cover',
+            bgRepeat: 'no-repeat'
+          };
         }
-      }
-
-      function formatDuration(sec) {
-        const s = Math.max(0, Math.floor(sec || 0));
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return `${m}:${r < 10 ? '0' : ''}${r}`;
-      }
-
-      function setConnectionStatus(online, text) {
-        el.statusDot.classList.toggle('online', !!online);
-        el.statusText.textContent = text;
-      }
-
-      function triggerFloatingHearts(count = 10) {
-        const emojis = ['❤️', '💕', '💖', '💗'];
-        for (let i = 0; i < count; i++) {
-          setTimeout(() => {
-            const span = document.createElement('span');
-            span.className = 'floating-heart';
-            span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-            span.style.left = (12 + Math.random() * 76) + 'vw';
-            document.body.appendChild(span);
-            setTimeout(() => span.remove(), 2300);
-          }, i * 110);
+        if (kind === 'hearts') {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84"><path d="M26 30c-3.5-5-11-3.5-11 2.2 0 5.5 7.5 10.5 11 13.8 3.5-3.3 11-8.3 11-13.8 0-5.7-7.5-7.2-11-2.2z" fill="none" stroke="${stroke}" stroke-width="1.8"/><path d="M64 62c-2.6-3.8-8.2-2.6-8.2 1.6 0 4.2 5.6 7.8 8.2 10.3 2.6-2.5 8.2-6.1 8.2-10.3 0-4.2-5.6-5.4-8.2-1.6z" fill="${stroke}" opacity="0.55"/></svg>`;
+          return {
+            bgImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}"), radial-gradient(circle at 20% 20%, ${c1}, ${c2})`,
+            bgSize: '84px 84px, cover',
+            bgRepeat: 'repeat, no-repeat'
+          };
         }
+        if (kind === 'stars') {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="22" cy="26" r="2.2" fill="${stroke}"/><circle cx="88" cy="18" r="1.6" fill="${stroke}"/><circle cx="60" cy="64" r="3" fill="${stroke}" opacity="0.7"/><circle cx="104" cy="92" r="2" fill="${stroke}"/><circle cx="30" cy="98" r="1.5" fill="${stroke}"/><path d="M60 54l1.8 6.2 6.2 1.8-6.2 1.8L60 70l-1.8-6.2-6.2-1.8 6.2-1.8z" fill="${stroke}"/></svg>`;
+          return {
+            bgImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}"), radial-gradient(circle at 75% 20%, ${c3} 0%, transparent 55%), radial-gradient(circle at 20% 80%, ${c1} 0%, ${c2} 70%)`,
+            bgSize: '120px 120px, cover, cover',
+            bgRepeat: 'repeat, no-repeat, no-repeat'
+          };
+        }
+        if (kind === 'waves') {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="90" viewBox="0 0 180 90"><path d="M0 45 Q 45 15, 90 45 T 180 45" fill="none" stroke="${stroke}" stroke-width="2"/><path d="M0 72 Q 45 42, 90 72 T 180 72" fill="none" stroke="${stroke}" stroke-width="1.5" opacity="0.65"/></svg>`;
+          return {
+            bgImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}"), linear-gradient(160deg, ${c1} 0%, ${c2} 50%, ${c3} 100%)`,
+            bgSize: '180px 90px, cover',
+            bgRepeat: 'repeat, no-repeat'
+          };
+        }
+        return { bgImage: 'none', bgSize: 'cover', bgRepeat: 'no-repeat' };
       }
 
-      // ==========================================================================
-      // 4. WEB AUDIO API (FUNK-PIEPTÖNE) & PUSH-BENACHRICHTIGUNGEN (NTFY)
-      // ==========================================================================
-      function unlockAudio() {
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-        } catch (e) {}
+      function applyWallpaper() {
+        const layer = el.wallpaperLayer;
+        if (!layer) return;
+
+        const kind = config.wallpaper || 'mesh';
+        const opacity = Math.max(0, Math.min(100, Number(config.bgOpacity ?? 55)));
+        const blur = Math.max(0, Math.min(18, Number(config.bgBlur ?? 4)));
+
+        if (kind === 'custom' && config.customWallpaper) {
+          layer.style.backgroundImage = `url("${config.customWallpaper}")`;
+          layer.style.backgroundSize = 'cover';
+          layer.style.backgroundRepeat = 'no-repeat';
+        } else {
+          const wp = buildBuiltInWallpaper(kind === 'custom' ? 'mesh' : kind);
+          layer.style.backgroundImage = wp.bgImage;
+          layer.style.backgroundSize = wp.bgSize;
+          layer.style.backgroundRepeat = wp.bgRepeat;
+        }
+
+        layer.style.opacity = kind === 'none' ? '0' : String(opacity / 100);
+        layer.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+
+        el.wpButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.wpBtn === kind);
+        });
+        if (el.bgOpacitySlider) el.bgOpacitySlider.value = String(opacity);
+        if (el.bgOpacityVal) el.bgOpacityVal.textContent = `${opacity}%`;
+        if (el.bgBlurSlider) el.bgBlurSlider.value = String(blur);
+        if (el.bgBlurVal) el.bgBlurVal.textContent = `${blur} px`;
       }
 
-      document.addEventListener('touchstart', unlockAudio, { passive: true });
-      document.addEventListener('click', unlockAudio, { passive: true });
-
-      function playRadioBeep(kind) {
-        try {
-          unlockAudio();
-          if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          if (kind === 'start') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(780, now);
-            osc.frequency.setValueAtTime(1040, now + 0.06);
-            gain.gain.setValueAtTime(0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-            osc.start(now);
-            osc.stop(now + 0.14);
-          } else if (kind === 'roger') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(980, now);
-            osc.frequency.setValueAtTime(660, now + 0.07);
-            gain.gain.setValueAtTime(0.14, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            osc.start(now);
-            osc.stop(now + 0.16);
-          } else {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(660, now);
-            osc.frequency.setValueAtTime(880, now + 0.08);
-            osc.frequency.setValueAtTime(1100, now + 0.16);
-            gain.gain.setValueAtTime(0.16, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-            osc.start(now);
-            osc.stop(now + 0.28);
-          }
-        } catch (e) {}
+      function compressAndSetWallpaper(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            config.customWallpaper = canvas.toDataURL('image/jpeg', 0.72);
+            config.wallpaper = 'custom';
+            saveConfig();
+            applyWallpaper();
+            showToast('Hintergrundbild gespeichert 🖼️');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       }
 
-      function updateWalkieAutoUI() {
-        el.walkieAutoBtn.classList.toggle('walkie-auto-on', !!config.walkieAutoPlay);
-        el.walkieAutoBtn.style.opacity = config.walkieAutoPlay ? '1' : '0.45';
-        if (el.setWalkieAutoPlay) el.setWalkieAutoPlay.checked = !!config.walkieAutoPlay;
+      /* ==================== 4. VERSCHLÜSSELUNG (AES-GCM ÜBER RAUM-CODE) ==================== */
+      async function getCryptoKey(secret) {
+        const enc = new TextEncoder();
+        const hash = await crypto.subtle.digest('SHA-256', enc.encode('duochat-v2:' + secret));
+        return crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
       }
 
-      function getPushTopic(room) {
-        const clean = normalizeRoom(room).replace(/[^a-z0-9-]/g, '') || 'raum';
-        return `duochat-${clean}-push`;
+      async function encryptPayload(obj, secret) {
+        const key = await getCryptoKey(secret);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = new TextEncoder().encode(JSON.stringify(obj));
+        const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+        const combined = new Uint8Array(iv.length + encrypted.byteLength);
+        combined.set(iv, 0);
+        combined.set(new Uint8Array(encrypted), iv.length);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < combined.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, combined.subarray(i, i + chunk));
+        }
+        return 'DC2:' + btoa(binary);
+      }
+
+      async function decryptPayload(str, secret) {
+        if (!str || !str.startsWith('DC2:')) return null;
+        const binary = atob(str.slice(4));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const iv = bytes.slice(0, 12);
+        const ciphertext = bytes.slice(12);
+        const key = await getCryptoKey(secret);
+        const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+        return JSON.parse(new TextDecoder().decode(decrypted));
+      }
+
+      /* ==================== 5. NTFY.SH LIVE-VERBINDUNG & PUSH ==================== */
+      function getRelayTopic() {
+        const slug = sanitizeRoomSlug(config.room);
+        return slug ? `duochat-${slug}-relay` : '';
+      }
+
+      function getPushTopic() {
+        const slug = sanitizeRoomSlug(config.room);
+        return slug ? `duochat-${slug}-push` : '';
       }
 
       function updatePushTopicUI() {
-        if (el.pushTopicDisplay) el.pushTopicDisplay.textContent = getPushTopic(config.room);
-        if (el.setPushEnabled) el.setPushEnabled.checked = !!config.pushEnabled;
+        const topic = getPushTopic();
+        el.pushTopicDisplay.textContent = topic || 'Erst Raum-Code eintragen';
+        el.setPushEnabled.checked = !!config.pushEnabled;
       }
 
-      async function sendPushNotification(type, senderName, isTest = false) {
-        if (!isTest && !config.pushEnabled) return;
-        if (!config.room) return;
-
-        const pushTopic = getPushTopic(config.room);
-        const name = senderName || config.name || 'DuoChat';
-        let body = `${name} hat geschrieben 💬`;
-        let priority = 'high';
-
-        if (isTest) {
-          body = 'Test-Push erfolgreich! Dein Kanal funktioniert ❤️';
-        } else if (type === 'image') {
-          body = `${name} hat ein Foto geschickt 📸`;
-        } else if (type === 'walkie') {
-          body = `${name} funkt dich an 📻`;
-          priority = 'urgent';
-        } else if (type === 'voice') {
-          body = `${name} hat eine Sprachnachricht geschickt 🎤`;
-        } else if (type === 'heart') {
-          body = `${name} schickt dir ein Herz ❤️`;
-        }
-
-        try {
-          await fetch(`https://ntfy.sh/${pushTopic}`, {
-            method: 'POST',
-            headers: {
-              'Title': 'DuoChat',
-              'Priority': priority,
-              'Click': window.location.href,
-              'Tags': 'heart'
-            },
-            body
-          });
-        } catch (e) {}
+      function updateWalkieAutoUI() {
+        el.setWalkieAutoPlay.checked = !!config.walkieAutoPlay;
+        el.walkieAutoQuickBtn.classList.toggle('active-pill', !!config.walkieAutoPlay);
       }
 
-      // ==========================================================================
-      // 5. INDEXEDDB LOKALER SPEICHER (FÜR TEXTE, FOTOS & AUDIO)
-      // ==========================================================================
-      function openDB() {
-        return new Promise((resolve) => {
-          if (!window.indexedDB) return resolve(null);
-          try {
-            const req = indexedDB.open(DB_NAME, 1);
-            req.onupgradeneeded = (e) => {
-              const database = e.target.result;
-              if (!database.objectStoreNames.contains(DB_STORE)) {
-                const store = database.createObjectStore(DB_STORE, { keyPath: 'id' });
-                store.createIndex('timestamp', 'timestamp', { unique: false });
-              }
-            };
-            req.onsuccess = (e) => {
-              db = e.target.result;
-              resolve(db);
-            };
-            req.onerror = () => resolve(null);
-          } catch (e) {
-            resolve(null);
-          }
-        });
+      function setConnectionStatus(online, label) {
+        el.statusDot.classList.toggle('online', online);
+        el.statusText.textContent = label;
       }
 
-      function dbGetAllMessages() {
-        return new Promise((resolve) => {
-          if (!db) return resolve([...memoryMessages]);
-          try {
-            const tx = db.transaction(DB_STORE, 'readonly');
-            const req = tx.objectStore(DB_STORE).getAll();
-            req.onsuccess = () => {
-              const list = (req.result || []).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-              memoryMessages = list;
-              resolve(list);
-            };
-            req.onerror = () => resolve([...memoryMessages]);
-          } catch (e) {
-            resolve([...memoryMessages]);
-          }
-        });
-      }
-
-      function dbPutMessage(msg) {
-        const idx = memoryMessages.findIndex(m => m.id === msg.id);
-        if (idx >= 0) memoryMessages[idx] = msg;
-        else memoryMessages.push(msg);
-
-        return new Promise((resolve) => {
-          if (!db) return resolve();
-          try {
-            const tx = db.transaction(DB_STORE, 'readwrite');
-            tx.objectStore(DB_STORE).put(msg);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch (e) {
-            resolve();
-          }
-        });
-      }
-
-      function dbClearMessages() {
-        memoryMessages = [];
-        return new Promise((resolve) => {
-          if (!db) return resolve();
-          try {
-            const tx = db.transaction(DB_STORE, 'readwrite');
-            tx.objectStore(DB_STORE).clear();
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch (e) {
-            resolve();
-          }
-        });
-      }
-
-      // ==========================================================================
-      // 6. ENDE-ZU-ENDE VERSCHLÜSSELUNG (AES-GCM) & NTFY LIVE-RELAY
-      // ==========================================================================
-      function bufToBase64(buf) {
-        const bytes = new Uint8Array(buf);
-        let binary = '';
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary);
-      }
-
-      function base64ToBuf(b64) {
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return bytes;
-      }
-
-      function simpleHashHex(str) {
-        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-        for (let i = 0; i < str.length; i++) {
-          const ch = str.charCodeAt(i);
-          h1 = Math.imul(h1 ^ ch, 2654435761);
-          h2 = Math.imul(h2 ^ ch, 1597334677);
-        }
-        return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-      }
-
-      async function initCryptoAndTopic(room) {
-        const cleanRoom = normalizeRoom(room);
-        if (window.crypto && window.crypto.subtle) {
-          const enc = new TextEncoder();
-          const hashBuf = await crypto.subtle.digest('SHA-256', enc.encode('duochat-secret-salt::' + cleanRoom));
-          const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-          ntfyTopic = 'dc26-' + hashHex.slice(0, 22);
-          cryptoKey = await crypto.subtle.importKey('raw', hashBuf, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
-        } else {
-          // Fallback für unsichere HTTP-Vorschauen
-          ntfyTopic = 'dc26-' + simpleHashHex('duochat-secret-salt::' + cleanRoom);
-          cryptoKey = null;
-        }
-      }
-
-      async function encryptPayload(obj) {
-        const json = JSON.stringify(obj);
-        if (cryptoKey && window.crypto && window.crypto.subtle) {
-          const iv = crypto.getRandomValues(new Uint8Array(12));
-          const cipherBuf = await crypto.subtle.encrypt(
-            { name: 'AES-GCM', iv },
-            cryptoKey,
-            new TextEncoder().encode(json)
-          );
-          return JSON.stringify({ v: 1, iv: bufToBase64(iv), data: bufToBase64(cipherBuf) });
-        }
-        return JSON.stringify({ v: 0, data: btoa(unescape(encodeURIComponent(json))) });
-      }
-
-      async function decryptPayload(rawStr) {
-        try {
-          const wrapper = JSON.parse(rawStr);
-          if (wrapper.v === 1 && cryptoKey && window.crypto && window.crypto.subtle) {
-            const iv = base64ToBuf(wrapper.iv);
-            const data = base64ToBuf(wrapper.data);
-            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, data);
-            return JSON.parse(new TextDecoder().decode(plainBuf));
-          }
-          if (wrapper.v === 0 && wrapper.data) {
-            return JSON.parse(decodeURIComponent(escape(atob(wrapper.data))));
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      async function sendEncryptedPayload(payloadObj) {
-        if (!ntfyTopic) return false;
-        try {
-          const body = await encryptPayload(payloadObj);
-          const res = await fetch(`https://ntfy.sh/${ntfyTopic}`, {
-            method: 'POST',
-            body
-          });
-          return res.ok;
-        } catch (e) {
-          showToast('Verbindung unterbrochen – versuche erneut');
-          return false;
-        }
-      }
-
-      function connectNtfy() {
+      function connectRelay() {
         if (eventSource) {
-          eventSource.close();
+          try { eventSource.close(); } catch (e) {}
           eventSource = null;
         }
         clearTimeout(reconnectTimer);
-        if (!ntfyTopic) return;
 
+        const topic = getRelayTopic();
+        if (!topic) {
+          setConnectionStatus(false, 'Nicht eingerichtet');
+          return;
+        }
+
+        el.headerTitle.textContent = 'DuoChat';
         setConnectionStatus(false, 'Verbinde…');
-        const url = `https://ntfy.sh/${ntfyTopic}/sse?since=12h`;
 
         try {
-          eventSource = new EventSource(url);
+          eventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=12h`);
+
           eventSource.onopen = () => {
-            setConnectionStatus(true, 'Online · Verschlüsselt 🔒');
+            setConnectionStatus(true, 'Verbunden · Verschlüsselt');
           };
 
-          eventSource.onmessage = async (event) => {
+          eventSource.onmessage = async (evt) => {
             try {
-              const packet = JSON.parse(event.data);
+              const packet = JSON.parse(evt.data);
               if (packet.event !== 'message') return;
 
-              let rawPayload = packet.message || '';
-              // Große verschlüsselte Pakete (Fotos, Sprachnachrichten, Walkie-Talkie > 4 KB)
-              // liefert ntfy.sh automatisch als Anhang (attachment.url) aus.
+              let rawCipher = packet.message || '';
+
+              // Große Pakete (Fotos, Sprachnachrichten, Walkie-Talkie) kommen als Anhang
               if (packet.attachment && packet.attachment.url) {
-                const res = await fetch(packet.attachment.url);
-                if (!res.ok) return;
-                rawPayload = await res.text();
+                try {
+                  const res = await fetch(packet.attachment.url);
+                  if (res.ok) {
+                    rawCipher = await res.text();
+                  }
+                } catch (fetchErr) {
+                  console.warn('Anhang konnte nicht geladen werden:', fetchErr);
+                }
               }
 
-              if (!rawPayload) return;
-              const decrypted = await decryptPayload(rawPayload);
-              if (!decrypted) return;
-              await handleIncomingPayload(decrypted);
-            } catch (e) {}
+              const payload = await decryptPayload(rawCipher.trim(), config.room);
+              if (!payload) return;
+              handleIncomingPayload(payload);
+            } catch (e) {
+              // Ignoriere fremde / unlesbare Pakete
+            }
           };
 
           eventSource.onerror = () => {
             setConnectionStatus(false, 'Verbinde neu…');
             if (eventSource) {
-              eventSource.close();
+              try { eventSource.close(); } catch (e) {}
               eventSource = null;
             }
-            reconnectTimer = setTimeout(connectNtfy, 3500);
+            reconnectTimer = setTimeout(connectRelay, 3500);
           };
         } catch (e) {
           setConnectionStatus(false, 'Offline');
         }
       }
 
-      async function handleIncomingPayload(data) {
-        // Reaktion auf bestehende Nachricht
-        if (data.kind === 'reaction' && data.targetId) {
-          const target = memoryMessages.find(m => m.id === data.targetId);
+      async function publishPayload(payload, pushPreviewText) {
+        const topic = getRelayTopic();
+        if (!topic) return;
+
+        try {
+          const cipher = await encryptPayload(payload, config.room);
+          const headers = {};
+          if (cipher.length > 3500) {
+            headers['Filename'] = 'duochat.txt';
+          }
+
+          const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+            method: 'POST',
+            headers,
+            body: cipher
+          });
+
+          if (!res.ok) {
+            showToast('Senden fehlgeschlagen – bitte nochmal versuchen');
+            return;
+          }
+
+          // Diskrete Push-Benachrichtigung über die ntfy-App auslösen
+          if (config.pushEnabled && pushPreviewText) {
+            sendNtfyPush(`${config.name || 'DuoChat'}: ${pushPreviewText}`);
+          }
+        } catch (e) {
+          showToast('Keine Verbindung – bitte Internet prüfen');
+        }
+      }
+
+      async function sendNtfyPush(bodyText) {
+        const pushTopic = getPushTopic();
+        if (!pushTopic) return;
+        try {
+          await fetch(`https://ntfy.sh/${encodeURIComponent(pushTopic)}`, {
+            method: 'POST',
+            headers: {
+              'Title': 'DuoChat ❤️',
+              'Tags': 'heart'
+            },
+            body: bodyText
+          });
+        } catch (e) {}
+      }
+
+      function handleIncomingPayload(payload) {
+        if (payload.kind === 'reaction') {
+          const target = messages.find((m) => m.id === payload.targetId);
           if (target) {
-            target.reaction = data.reaction || '';
-            await dbPutMessage(target);
+            target.reaction = payload.reaction || '';
+            saveMessages();
             renderMessages(false);
           }
           return;
         }
 
-        // Normale Nachricht (Text, Bild, Sprachnachricht, Walkie-Talkie, Herzchen)
-        if (!data.id) return;
-        const alreadyExists = memoryMessages.some(m => m.id === data.id);
-        if (alreadyExists) return;
+        // Doppelte Nachrichten vermeiden
+        if (messages.some((m) => m.id === payload.id)) return;
 
-        data.delivered = true;
-        await dbPutMessage(data);
+        const isFromMe = payload.clientId === config.clientId;
+        messages.push({
+          id: payload.id,
+          clientId: payload.clientId,
+          sender: payload.sender,
+          type: payload.type,
+          text: payload.text || '',
+          media: payload.media || '',
+          duration: payload.duration || 0,
+          createdAt: payload.createdAt || new Date().toISOString(),
+          reaction: ''
+        });
+        saveMessages();
         renderMessages(true);
 
-        if (data.type === 'heart' && data.senderId !== config.clientId) {
-          triggerFloatingHearts(14);
-        }
-
-        if (data.type === 'walkie' && data.senderId !== config.clientId && data.media && config.walkieAutoPlay) {
-          playRadioBeep('incoming');
-          setTimeout(() => {
-            try {
-              const walkieAudio = new Audio(data.media);
-              walkieAudio.play().catch(() => {
-                showToast('📻 Funkspruch erhalten – tippe zum Abspielen');
-              });
-            } catch (e) {}
-          }, 260);
+        if (!isFromMe) {
+          if (payload.type === 'heart') {
+            spawnFloatingHearts(6);
+          }
+          if (payload.type === 'walkie' && config.walkieAutoPlay && payload.media) {
+            playBeep(660, 0.08);
+            const autoAudio = new Audio(payload.media);
+            autoAudio.play().catch(() => {
+              showToast('📻 Neuer Funkspruch – zum Anhören tippen');
+            });
+          } else {
+            playBeep(520, 0.06);
+          }
         }
       }
 
-      // ==========================================================================
-      // 7. CHAT-DARSTELLUNG & INTERAKTIONEN
-      // ==========================================================================
-      function renderMessages(scrollToBottom = false) {
-        el.chatList.innerHTML = '';
+      /* ==================== 6. SOUND-EFFEKTE (WEB AUDIO OHNE EXTERNE DATEIEN) ==================== */
+      let audioCtx = null;
+      function playBeep(freq = 640, dur = 0.07) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
 
-        if (memoryMessages.length === 0) {
-          el.chatList.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-state-emoji">💌</div>
-              <h3>Willkommen in DuoChat</h3>
-              <p>Schreib die erste Nachricht, schick ein Foto, ein Herzchen oder halte den Funk-Button gedrückt.</p>
-            </div>
-          `;
+      /* ==================== 7. CHAT RENDERN ==================== */
+      function formatTime(iso) {
+        try {
+          return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function formatSeconds(sec) {
+        const s = Math.max(0, Math.round(sec || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r < 10 ? '0' : ''}${r}`;
+      }
+
+      function renderMessages(scrollToBottom = true) {
+        el.chatList.innerHTML = '';
+        if (messages.length === 0) {
+          el.chatList.appendChild(el.emptyState);
+          el.emptyState.style.display = 'block';
           return;
         }
 
-        memoryMessages.forEach((msg) => {
-          const isMe = msg.senderId === config.clientId;
+        messages.forEach((msg) => {
+          const isMe = msg.clientId === config.clientId;
           const row = document.createElement('div');
           row.className = `msg-row ${isMe ? 'me' : 'other'}${msg.reaction ? ' has-reaction' : ''}`;
-          row.dataset.id = msg.id;
 
-          if (!isMe && msg.senderName) {
-            const sender = document.createElement('div');
-            sender.className = 'msg-sender';
-            sender.textContent = msg.senderName;
-            row.appendChild(sender);
+          if (!isMe && msg.sender) {
+            const senderEl = document.createElement('div');
+            senderEl.className = 'msg-sender';
+            senderEl.textContent = msg.sender;
+            row.appendChild(senderEl);
           }
 
           const bubble = document.createElement('div');
           bubble.className = 'msg-bubble';
 
-          // Doppeltippen auf Nachricht für ❤️-Reaktion
+          // Doppeltipp für ❤️ Reaktion
           let lastTap = 0;
-          bubble.addEventListener('click', () => {
+          bubble.addEventListener('click', (e) => {
+            if (e.target.closest('button') || e.target.tagName === 'IMG') return;
             const now = Date.now();
             if (now - lastTap < 320) {
-              toggleHeartReaction(msg.id);
+              toggleReaction(msg.id);
+              lastTap = 0;
+            } else {
+              lastTap = now;
             }
-            lastTap = now;
           });
 
           if (msg.type === 'heart') {
@@ -1900,46 +2118,62 @@
             img.className = 'msg-image';
             img.src = msg.media;
             img.alt = 'Foto';
-            img.addEventListener('click', (e) => {
-              e.stopPropagation();
-              el.lightboxImg.src = msg.media;
-              el.lightbox.classList.add('open');
-            });
+            img.addEventListener('click', () => openLightbox(msg.media));
             bubble.appendChild(img);
-          } else if (msg.type === 'voice' && msg.media) {
-            bubble.appendChild(buildVoicePlayer(msg, false));
-          } else if (msg.type === 'walkie' && msg.media) {
-            const badge = document.createElement('div');
-            badge.className = 'walkie-badge';
-            badge.textContent = '📻 Funkspruch';
-            bubble.appendChild(badge);
-            bubble.appendChild(buildVoicePlayer(msg, true));
+            if (msg.text) {
+              const t = document.createElement('div');
+              t.className = 'msg-text';
+              t.textContent = msg.text;
+              bubble.appendChild(t);
+            }
+          } else if ((msg.type === 'voice' || msg.type === 'walkie') && msg.media) {
+            const card = document.createElement('div');
+            card.className = 'audio-card';
+
+            const playBtn = document.createElement('button');
+            playBtn.className = 'audio-play-btn';
+            playBtn.type = 'button';
+            playBtn.textContent = '▶';
+
+            const meta = document.createElement('div');
+            meta.className = 'audio-meta';
+
+            const title = document.createElement('div');
+            title.className = 'audio-title';
+            title.textContent = msg.type === 'walkie'
+              ? `📻 Funkspruch · ${formatSeconds(msg.duration)}`
+              : `🎤 Sprachnachricht · ${formatSeconds(msg.duration)}`;
+
+            const barBg = document.createElement('div');
+            barBg.className = 'audio-bar-bg';
+            const barFill = document.createElement('div');
+            barFill.className = 'audio-bar-fill';
+            barBg.appendChild(barFill);
+
+            meta.appendChild(title);
+            meta.appendChild(barBg);
+            card.appendChild(playBtn);
+            card.appendChild(meta);
+            bubble.appendChild(card);
+
+            playBtn.addEventListener('click', () => toggleAudioPlayback(msg.media, playBtn, barFill));
           } else {
-            const txt = document.createElement('div');
-            txt.className = 'msg-text';
-            txt.textContent = msg.text || '';
-            bubble.appendChild(txt);
+            const t = document.createElement('div');
+            t.className = 'msg-text';
+            t.textContent = msg.text;
+            bubble.appendChild(t);
           }
 
-          const footer = document.createElement('div');
-          footer.className = 'msg-footer';
-          const timeSpan = document.createElement('span');
-          timeSpan.textContent = formatTime(msg.timestamp);
-          footer.appendChild(timeSpan);
-
-          if (isMe) {
-            const check = document.createElement('span');
-            check.className = 'msg-check';
-            check.textContent = msg.delivered ? '✓✓' : '✓';
-            footer.appendChild(check);
-          }
-          bubble.appendChild(footer);
+          const metaRow = document.createElement('div');
+          metaRow.className = 'msg-meta';
+          metaRow.textContent = formatTime(msg.createdAt) + (isMe ? ' ✓' : '');
+          bubble.appendChild(metaRow);
 
           if (msg.reaction) {
-            const react = document.createElement('span');
-            react.className = 'msg-reaction';
-            react.textContent = msg.reaction;
-            bubble.appendChild(react);
+            const badge = document.createElement('span');
+            badge.className = 'msg-reaction-badge';
+            badge.textContent = msg.reaction;
+            bubble.appendChild(badge);
           }
 
           row.appendChild(bubble);
@@ -1951,110 +2185,101 @@
         }
       }
 
-      function buildVoicePlayer(msg, isWalkie = false) {
-        const wrap = document.createElement('div');
-        wrap.className = 'voice-player';
+      function toggleAudioPlayback(src, btn, barFill) {
+        if (currentAudio && currentAudioBtn === btn) {
+          currentAudio.pause();
+          currentAudio = null;
+          btn.textContent = '▶';
+          barFill.style.width = '0%';
+          currentAudioBtn = null;
+          return;
+        }
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'voice-play-btn';
-        btn.textContent = '▶';
+        if (currentAudio) {
+          currentAudio.pause();
+          if (currentAudioBtn) currentAudioBtn.textContent = '▶';
+        }
 
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (activeAudio && activeAudioBtn === btn) {
-            activeAudio.pause();
-            activeAudio = null;
-            activeAudioBtn.textContent = '▶';
-            activeAudioBtn = null;
-            return;
-          }
-          if (activeAudio) {
-            activeAudio.pause();
-            if (activeAudioBtn) activeAudioBtn.textContent = '▶';
-          }
-          try {
-            const audio = new Audio(msg.media);
-            activeAudio = audio;
-            activeAudioBtn = btn;
-            btn.textContent = '⏸';
-            audio.play().catch(() => {
-              btn.textContent = '▶';
-              showToast('Audio konnte nicht abgespielt werden');
-            });
-            audio.onended = () => {
-              btn.textContent = '▶';
-              activeAudio = null;
-              activeAudioBtn = null;
-            };
-          } catch (err) {
-            btn.textContent = '▶';
+        const audio = new Audio(src);
+        currentAudio = audio;
+        currentAudioBtn = btn;
+        btn.textContent = '⏸';
+
+        audio.addEventListener('timeupdate', () => {
+          if (audio.duration && isFinite(audio.duration)) {
+            barFill.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
           }
         });
 
-        const meta = document.createElement('div');
-        meta.className = 'voice-meta';
-        const label = document.createElement('span');
-        label.textContent = isWalkie ? 'Walkie-Talkie' : 'Sprachnachricht';
-        const dur = document.createElement('span');
-        dur.className = 'voice-dur';
-        dur.textContent = formatDuration(msg.duration || 1);
+        audio.addEventListener('ended', () => {
+          btn.textContent = '▶';
+          barFill.style.width = '0%';
+          currentAudio = null;
+          currentAudioBtn = null;
+        });
 
-        meta.appendChild(label);
-        meta.appendChild(dur);
-        wrap.appendChild(btn);
-        wrap.appendChild(meta);
-        return wrap;
+        audio.play().catch(() => {
+          btn.textContent = '▶';
+          showToast('Audio konnte nicht abgespielt werden');
+        });
       }
 
-      function updateCheckmarkUI(msgId) {
-        const row = el.chatList.querySelector(`.msg-row[data-id="${msgId}"]`);
-        if (!row) return;
-        const check = row.querySelector('.msg-check');
-        if (check) check.textContent = '✓✓';
-      }
-
-      async function toggleHeartReaction(msgId) {
-        const msg = memoryMessages.find(m => m.id === msgId);
+      async function toggleReaction(msgId) {
+        const msg = messages.find((m) => m.id === msgId);
         if (!msg) return;
         msg.reaction = msg.reaction === '❤️' ? '' : '❤️';
-        await dbPutMessage(msg);
+        saveMessages();
         renderMessages(false);
-        await sendEncryptedPayload({ kind: 'reaction', targetId: msgId, reaction: msg.reaction });
+        if (msg.reaction) spawnFloatingHearts(3);
+
+        await publishPayload({
+          kind: 'reaction',
+          targetId: msgId,
+          reaction: msg.reaction,
+          clientId: config.clientId
+        }, null);
       }
 
-      async function createAndSendMessage(type, extra = {}) {
-        const msg = {
+      /* ==================== 8. SENDEN: TEXT, HERZ, FOTO ==================== */
+      async function sendMessageObject(type, { text = '', media = '', duration = 0 }, pushLabel) {
+        const payload = {
           id: generateId(),
-          senderId: config.clientId,
-          senderName: config.name || 'Ich',
+          clientId: config.clientId,
+          sender: config.name,
           type,
-          timestamp: Date.now(),
-          delivered: false,
-          reaction: '',
-          ...extra
+          text,
+          media,
+          duration,
+          createdAt: new Date().toISOString()
         };
 
-        await dbPutMessage(msg);
+        messages.push({ ...payload, reaction: '' });
+        saveMessages();
         renderMessages(true);
-
-        const ok = await sendEncryptedPayload(msg);
-        if (ok) {
-          msg.delivered = true;
-          await dbPutMessage(msg);
-          updateCheckmarkUI(msg.id);
-          sendPushNotification(type, config.name, false);
-        }
+        await publishPayload(payload, pushLabel);
       }
 
-      // ==========================================================================
-      // 8. FOTO-UPLOAD (MIT AUTOMATISCHER KOMPRIMIERUNG FÜR SCHNELLE ÜBERTRAGUNG)
-      // ==========================================================================
-      function compressAndSendPhoto(file) {
+      function sendTextMessage() {
+        const text = el.msgInput.value.trim();
+        if (!text) return;
+        el.msgInput.value = '';
+        el.msgInput.style.height = 'auto';
+        updateComposerButtons();
+        sendMessageObject('text', { text }, 'Neue Nachricht 💬');
+      }
+
+      function sendHeartMessage() {
+        spawnFloatingHearts(7);
+        playBeep(740, 0.08);
+        sendMessageObject('heart', { text: '❤️' }, 'Hat dir ein Herz geschickt ❤️');
+      }
+
+      function handlePhotoFile(file) {
+        if (!file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
-          img.onload = async () => {
+          img.onload = () => {
             const maxDim = 800;
             let w = img.width;
             let h = img.height;
@@ -2071,180 +2296,171 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-            await createAndSendMessage('image', { media: dataUrl });
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            sendMessageObject('image', { media: dataUrl }, 'Hat dir ein Foto geschickt 📷');
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       }
 
-      // ==========================================================================
-      // 9. SPRACHNACHRICHTEN AUFNEHMEN
-      // ==========================================================================
-      async function startRecording() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Mikrofon wird hier nicht unterstützt');
-          return;
-        }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          let mimeType = '';
-          if (typeof MediaRecorder !== 'undefined') {
-            if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
-            else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
-            else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
-          }
+      /* ==================== 9. SPRACHNACHRICHT & WALKIE-TALKIE ==================== */
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let activeStream = null;
+      let recStartTime = 0;
+      let recTimerInterval = null;
+      let activeMode = null; // 'voice' | 'walkie'
 
-          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-          recChunks = [];
-          recCancelled = false;
+      function pickAudioMime() {
+        const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+        for (const m of candidates) {
+          if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+        }
+        return '';
+      }
+
+      async function startRecording(mode) {
+        if (mediaRecorder) return;
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = pickAudioMime();
+          mediaRecorder = mime ? new MediaRecorder(activeStream, { mimeType: mime }) : new MediaRecorder(activeStream);
+          audioChunks = [];
+          activeMode = mode;
           recStartTime = Date.now();
 
           mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) recChunks.push(e.data);
-          };
-
-          mediaRecorder.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
-            clearInterval(recTimerInterval);
-            el.recordingBar.classList.remove('active');
-            el.composerBar.style.display = 'flex';
-
-            if (recCancelled || recChunks.length === 0) return;
-
-            const duration = Math.max(1, Math.round((Date.now() - recStartTime) / 1000));
-            const finalMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
-            const blob = new Blob(recChunks, { type: finalMime });
-
-            const reader = new FileReader();
-            reader.onloadend = async () => {
-              await createAndSendMessage('voice', {
-                media: reader.result,
-                mimeType: finalMime,
-                duration
-              });
-            };
-            reader.readAsDataURL(blob);
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
           };
 
           mediaRecorder.start();
-          el.composerBar.style.display = 'none';
-          el.recordingBar.classList.add('active');
-          el.recTimer.textContent = '0:00';
 
-          recTimerInterval = setInterval(() => {
-            const elapsed = Math.floor((Date.now() - recStartTime) / 1000);
-            el.recTimer.textContent = formatDuration(elapsed);
-            if (elapsed >= 60) stopRecording(false);
-          }, 250);
-        } catch (err) {
-          showToast('Bitte Mikrofonzugriff erlauben');
-        }
-      }
-
-      function stopRecording(cancel = false) {
-        recCancelled = cancel;
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          mediaRecorder.stop();
-        }
-      }
-
-      // ==========================================================================
-      // 10. WALKIE-TALKIE (PUSH-TO-TALK: GEDRÜCKT HALTEN -> LOSLASSEN -> SENDEN)
-      // ==========================================================================
-      async function startWalkieTalkie() {
-        if (walkieHolding) return;
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Mikrofon wird hier nicht unterstützt');
-          return;
-        }
-        walkieHolding = true;
-        el.walkieBtn.classList.add('holding');
-        playRadioBeep('start');
-
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          if (!walkieHolding) {
-            stream.getTracks().forEach(t => t.stop());
-            return;
+          if (mode === 'voice') {
+            el.composerBar.classList.add('hidden');
+            el.recordBar.classList.add('active');
+            el.recordTimer.textContent = '0:00';
+            recTimerInterval = setInterval(() => {
+              el.recordTimer.textContent = formatSeconds((Date.now() - recStartTime) / 1000);
+            }, 300);
+          } else if (mode === 'walkie') {
+            playBeep(820, 0.07);
+            el.walkieBtn.classList.add('holding');
+            el.walkieOverlay.classList.add('active');
+            el.walkieTimer.textContent = 'Loslassen zum Senden · 0:00';
+            recTimerInterval = setInterval(() => {
+              el.walkieTimer.textContent = `Loslassen zum Senden · ${formatSeconds((Date.now() - recStartTime) / 1000)}`;
+            }, 300);
           }
-
-          let mimeType = '';
-          if (typeof MediaRecorder !== 'undefined') {
-            if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
-            else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
-            else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
-          }
-
-          walkieRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-          walkieChunks = [];
-          walkieStartTime = Date.now();
-
-          walkieRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) walkieChunks.push(e.data);
-          };
-
-          walkieRecorder.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
-            clearInterval(walkieTimerInterval);
-            el.walkieOverlay.classList.remove('active');
-            el.walkieBtn.classList.remove('holding');
-
-            const durationMs = Date.now() - walkieStartTime;
-            if (walkieChunks.length === 0 || durationMs < 350) {
-              showToast('Zum Funken gedrückt halten 📻');
-              return;
-            }
-
-            playRadioBeep('roger');
-            const duration = Math.max(1, Math.round(durationMs / 1000));
-            const finalMime = walkieRecorder.mimeType || mimeType || 'audio/mp4';
-            const blob = new Blob(walkieChunks, { type: finalMime });
-
-            const reader = new FileReader();
-            reader.onloadend = async () => {
-              await createAndSendMessage('walkie', {
-                media: reader.result,
-                mimeType: finalMime,
-                duration
-              });
-            };
-            reader.readAsDataURL(blob);
-          };
-
-          walkieRecorder.start();
-          el.walkieTimer.textContent = '0:00';
-          el.walkieOverlay.classList.add('active');
-
-          walkieTimerInterval = setInterval(() => {
-            const elapsed = Math.floor((Date.now() - walkieStartTime) / 1000);
-            el.walkieTimer.textContent = formatDuration(elapsed);
-            if (elapsed >= 30) stopWalkieTalkie();
-          }, 250);
         } catch (err) {
-          walkieHolding = false;
-          el.walkieBtn.classList.remove('holding');
-          el.walkieOverlay.classList.remove('active');
-          showToast('Bitte Mikrofonzugriff erlauben');
+          showToast('Bitte Mikrofon-Zugriff erlauben 🎤');
+          cleanupRecording();
         }
       }
 
-      function stopWalkieTalkie() {
-        if (!walkieHolding) return;
-        walkieHolding = false;
+      function stopRecording(shouldSend) {
+        if (!mediaRecorder) return;
+        const mode = activeMode;
+        const duration = Math.max(1, Math.round((Date.now() - recStartTime) / 1000));
+        const recorderRef = mediaRecorder;
+
+        clearInterval(recTimerInterval);
+        el.composerBar.classList.remove('hidden');
+        el.recordBar.classList.remove('active');
         el.walkieBtn.classList.remove('holding');
         el.walkieOverlay.classList.remove('active');
-        clearInterval(walkieTimerInterval);
-        if (walkieRecorder && walkieRecorder.state !== 'inactive') {
-          walkieRecorder.stop();
+
+        if (mode === 'walkie' && shouldSend) {
+          playBeep(520, 0.08);
+        }
+
+        recorderRef.onstop = () => {
+          const blob = new Blob(audioChunks, { type: recorderRef.mimeType || 'audio/mp4' });
+          cleanupRecording();
+
+          if (!shouldSend || blob.size < 400) return;
+
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const dataUrl = reader.result;
+            if (mode === 'walkie') {
+              sendMessageObject('walkie', { media: dataUrl, duration }, '📻 Neuer Funkspruch');
+            } else {
+              sendMessageObject('voice', { media: dataUrl, duration }, '🎤 Neue Sprachnachricht');
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        try {
+          recorderRef.stop();
+        } catch (e) {
+          cleanupRecording();
         }
       }
 
-      // ==========================================================================
-      // 11. EVENT-LISTENER
-      // ==========================================================================
-      el.setupStartBtn.addEventListener('click', async () => {
+      function cleanupRecording() {
+        clearInterval(recTimerInterval);
+        mediaRecorder = null;
+        audioChunks = [];
+        activeMode = null;
+        if (activeStream) {
+          activeStream.getTracks().forEach((t) => t.stop());
+          activeStream = null;
+        }
+      }
+
+      /* ==================== 10. UI-HELFER (TOAST, HERZEN, LIGHTBOX, COPY) ==================== */
+      let toastTimer = null;
+      function showToast(text) {
+        el.toast.textContent = text;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+      }
+
+      function spawnFloatingHearts(count = 6) {
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement('div');
+          h.className = 'floating-heart';
+          h.textContent = i % 2 === 0 ? '❤️' : '💕';
+          h.style.left = `${18 + Math.random() * 64}%`;
+          h.style.animationDelay = `${i * 0.09}s`;
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 2000);
+        }
+      }
+
+      function openLightbox(src) {
+        el.lightboxImg.src = src;
+        el.lightbox.classList.add('open');
+      }
+
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Kopiert 📋');
+        } catch (e) {
+          showToast('Bitte manuell kopieren');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function updateComposerButtons() {
+        const hasText = el.msgInput.value.trim().length > 0;
+        el.sendBtn.style.display = hasText ? 'flex' : 'none';
+        el.voiceBtn.style.display = hasText ? 'none' : 'flex';
+        el.walkieBtn.style.display = hasText ? 'none' : 'flex';
+      }
+
+      /* ==================== 11. EVENT-LISTENER ==================== */
+      el.setupStartBtn.addEventListener('click', () => {
         const name = el.setupName.value.trim();
         const room = el.setupRoom.value.trim();
         if (!name || !room) {
@@ -2254,80 +2470,71 @@
         config.name = name;
         config.room = room;
         saveConfig();
-        el.setupScreen.classList.remove('active');
-        await startSession();
+        el.setupOverlay.classList.add('hidden');
+        updatePushTopicUI();
+        connectRelay();
+        showToast('Verbunden! ❤️');
       });
 
-      function autoResizeInput() {
+      el.msgInput.addEventListener('input', () => {
         el.msgInput.style.height = 'auto';
         el.msgInput.style.height = Math.min(el.msgInput.scrollHeight, 110) + 'px';
-      }
+        updateComposerButtons();
+      });
 
-      el.msgInput.addEventListener('input', autoResizeInput);
       el.msgInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 600) {
+        if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 640) {
           e.preventDefault();
-          handleSendText();
+          sendTextMessage();
         }
       });
 
-      async function handleSendText() {
-        const text = el.msgInput.value.trim();
-        if (!text) return;
-        el.msgInput.value = '';
-        autoResizeInput();
-        await createAndSendMessage('text', { text });
-      }
-
-      el.sendBtn.addEventListener('click', handleSendText);
+      el.sendBtn.addEventListener('click', sendTextMessage);
+      el.heartBtn.addEventListener('click', sendHeartMessage);
 
       el.photoBtn.addEventListener('click', () => el.photoInput.click());
       el.photoInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
-        if (file) compressAndSendPhoto(file);
+        if (file) handlePhotoFile(file);
         e.target.value = '';
       });
 
-      el.voiceBtn.addEventListener('click', startRecording);
-      el.recCancelBtn.addEventListener('click', () => stopRecording(true));
-      el.recSendBtn.addEventListener('click', () => stopRecording(false));
+      // Sprachnachricht
+      el.voiceBtn.addEventListener('click', () => startRecording('voice'));
+      el.recordCancelBtn.addEventListener('click', () => stopRecording(false));
+      el.recordSendBtn.addEventListener('click', () => stopRecording(true));
 
-      // Walkie-Talkie Pointer-Events
-      el.walkieBtn.addEventListener('contextmenu', (e) => e.preventDefault());
-      el.walkieBtn.addEventListener('pointerdown', (e) => {
+      // Walkie-Talkie (Gedrückt halten für Touch & Maus)
+      const startWalkie = (e) => {
         e.preventDefault();
-        walkiePointerId = e.pointerId;
-        try { el.walkieBtn.setPointerCapture(e.pointerId); } catch (err) {}
-        startWalkieTalkie();
-      });
-      el.walkieBtn.addEventListener('pointerup', (e) => {
-        if (walkiePointerId !== null && e.pointerId !== walkiePointerId) return;
-        walkiePointerId = null;
-        stopWalkieTalkie();
-      });
-      el.walkieBtn.addEventListener('pointercancel', () => {
-        walkiePointerId = null;
-        stopWalkieTalkie();
-      });
+        startRecording('walkie');
+      };
+      const endWalkie = (e) => {
+        e.preventDefault();
+        if (activeMode === 'walkie') stopRecording(true);
+      };
+      el.walkieBtn.addEventListener('touchstart', startWalkie, { passive: false });
+      el.walkieBtn.addEventListener('touchend', endWalkie, { passive: false });
+      el.walkieBtn.addEventListener('touchcancel', () => { if (activeMode === 'walkie') stopRecording(false); });
+      el.walkieBtn.addEventListener('mousedown', startWalkie);
+      window.addEventListener('mouseup', () => { if (activeMode === 'walkie') stopRecording(true); });
 
-      el.walkieAutoBtn.addEventListener('click', () => {
+      el.walkieAutoQuickBtn.addEventListener('click', () => {
         config.walkieAutoPlay = !config.walkieAutoPlay;
         saveConfig();
         updateWalkieAutoUI();
-        showToast(config.walkieAutoPlay ? '📻 Walkie-Talkie Auto-Play AN' : '📻 Walkie-Talkie Auto-Play AUS');
-      });
-
-      el.heartPingBtn.addEventListener('click', async () => {
-        triggerFloatingHearts(10);
-        await createAndSendMessage('heart', { text: '❤️' });
+        showToast(config.walkieAutoPlay ? 'Walkie Auto-Play: AN 🔊' : 'Walkie Auto-Play: AUS 🔇');
       });
 
       // Einstellungen Modal
       el.settingsBtn.addEventListener('click', () => {
         el.setName.value = config.name;
         el.setRoom.value = config.room;
+        clearConfirmArmed = false;
+        el.clearChatBtn.textContent = '🗑️ Chat-Verlauf auf diesem iPhone leeren';
         updateWalkieAutoUI();
         updatePushTopicUI();
+        applyWallpaper();
         el.settingsModal.classList.add('open');
       });
 
@@ -2336,8 +2543,41 @@
         if (e.target === el.settingsModal) el.settingsModal.classList.remove('open');
       });
 
-      el.themeLightBtn.addEventListener('click', () => applyTheme('light'));
-      el.themeDarkBtn.addEventListener('click', () => applyTheme('dark'));
+      el.themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeBtn));
+      });
+
+      el.wpButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.wpBtn;
+          if (kind === 'custom' && !config.customWallpaper) {
+            el.wallpaperFileInput.click();
+            return;
+          }
+          config.wallpaper = kind;
+          saveConfig();
+          applyWallpaper();
+        });
+      });
+
+      el.uploadWallpaperBtn.addEventListener('click', () => el.wallpaperFileInput.click());
+      el.wallpaperFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) compressAndSetWallpaper(file);
+        e.target.value = '';
+      });
+
+      el.bgOpacitySlider.addEventListener('input', () => {
+        config.bgOpacity = Number(el.bgOpacitySlider.value);
+        saveConfig();
+        applyWallpaper();
+      });
+
+      el.bgBlurSlider.addEventListener('input', () => {
+        config.bgBlur = Number(el.bgBlurSlider.value);
+        saveConfig();
+        applyWallpaper();
+      });
 
       el.setWalkieAutoPlay.addEventListener('change', () => {
         config.walkieAutoPlay = el.setWalkieAutoPlay.checked;
@@ -2350,73 +2590,78 @@
         saveConfig();
       });
 
-      el.copyRoomBtn.addEventListener('click', () => copyTextToClipboard(el.setRoom.value.trim() || config.room));
-      el.copyPushBtn.addEventListener('click', () => copyTextToClipboard(getPushTopic(el.setRoom.value.trim() || config.room)));
+      el.copyPushBtn.addEventListener('click', () => {
+        const topic = getPushTopic();
+        if (topic) copyTextToClipboard(topic);
+      });
 
       el.testPushBtn.addEventListener('click', async () => {
-        await sendPushNotification('text', config.name, true);
+        const topic = getPushTopic();
+        if (!topic) {
+          showToast('Bitte erst Raum-Code speichern');
+          return;
+        }
+        await sendNtfyPush('Test-Mitteilung: Push funktioniert! 🎉');
         showToast('Test-Push gesendet 🔔');
       });
 
-      el.setSaveBtn.addEventListener('click', async () => {
+      el.setSaveBtn.addEventListener('click', () => {
         const newName = el.setName.value.trim();
         const newRoom = el.setRoom.value.trim();
         if (!newName || !newRoom) {
           showToast('Name und Raum-Code dürfen nicht leer sein');
           return;
         }
-        const roomChanged = normalizeRoom(newRoom) !== normalizeRoom(config.room);
         config.name = newName;
         config.room = newRoom;
         saveConfig();
+        updatePushTopicUI();
+        connectRelay();
         el.settingsModal.classList.remove('open');
-        showToast('Gespeichert ❤️');
-        if (roomChanged) {
-          await startSession();
-        } else {
-          el.headerTitle.textContent = config.room;
-          updatePushTopicUI();
-        }
+        showToast('Gespeichert & verbunden ✓');
       });
 
-      el.clearChatBtn.addEventListener('click', async () => {
-        await dbClearMessages();
+      el.clearChatBtn.addEventListener('click', () => {
+        if (!clearConfirmArmed) {
+          clearConfirmArmed = true;
+          el.clearChatBtn.textContent = '⚠️ Nochmal tippen zum endgültigen Löschen';
+          return;
+        }
+        messages = [];
+        saveMessages();
         renderMessages(false);
+        clearConfirmArmed = false;
+        el.clearChatBtn.textContent = '🗑️ Chat-Verlauf auf diesem iPhone leeren';
         el.settingsModal.classList.remove('open');
         showToast('Verlauf geleert');
       });
 
+      // Lightbox
       el.lightboxClose.addEventListener('click', () => el.lightbox.classList.remove('open'));
       el.lightbox.addEventListener('click', (e) => {
         if (e.target === el.lightbox) el.lightbox.classList.remove('open');
       });
 
-      // ==========================================================================
-      // 12. APP-START
-      // ==========================================================================
-      async function startSession() {
-        el.headerTitle.textContent = config.room || 'DuoChat';
-        updateWalkieAutoUI();
-        updatePushTopicUI();
-        await initCryptoAndTopic(config.room);
-        connectNtfy();
-      }
-
-      async function boot() {
-        initBuiltInAppIcon();
-        applyTheme(config.theme);
-        await openDB();
-        await dbGetAllMessages();
-        renderMessages(true);
-
-        if (!config.name || !config.room) {
-          el.setupScreen.classList.add('active');
-        } else {
-          await startSession();
+      // Bei App-Rückkehr auf iOS Verbindung automatisch auffrischen
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && config.room) {
+          connectRelay();
         }
-      }
+      });
 
-      window.addEventListener('DOMContentLoaded', boot);
+      /* ==================== 12. APP-START ==================== */
+      initBuiltInAppIcon();
+      applyTheme(config.theme);
+      applyWallpaper();
+      updateWalkieAutoUI();
+      updatePushTopicUI();
+      renderMessages(true);
+
+      if (!config.name || !config.room) {
+        el.setupOverlay.classList.remove('hidden');
+      } else {
+        connectRelay();
+      }
     })();
   </script>
 </body>
